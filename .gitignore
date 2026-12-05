@@ -1,0 +1,27 @@
+# Local Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# CAD recovery and temporary files
+*.FCStd1
+*.FCBak
+*.bak
+*.tmp
+*.swp
+*~
+# Generated exports; deliberately add approved deliverables with git add -f
+**/exports/*
+!**/exports/.gitkeep

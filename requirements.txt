@@ -1,0 +1,6 @@
+# Primary CAD engine and validation tooling.
+# Starter dependencies are unpinned until verified in the local environment.
+cadquery
+pytest
+# Optional alternative CAD engine: build123d
+# Optional engineering notebooks: jupyter
