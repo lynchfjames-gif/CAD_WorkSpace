@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Milestone A project configuration",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project_id",
+    "revision",
+    "units",
+    "geometry",
+    "validation",
+    "exports",
+    "release"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+    },
+    "project_name": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "units": {
+      "const": {
+        "length": "mm",
+        "angle": "deg",
+        "mass": "kg",
+        "force": "N"
+      }
+    },
+    "geometry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "engine",
+        "source",
+        "factory"
+      ],
+      "properties": {
+        "engine": {
+          "const": "cadquery"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "factory": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requirements",
+        "required_for_release"
+      ],
+      "properties": {
+        "requirements": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required_for_release": {
+          "const": true
+        }
+      }
+    },
+    "exports": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formats",
+        "draft_directory",
+        "release_directory"
+      ],
+      "properties": {
+        "formats": {
+          "const": [
+            "STEP",
+            "STL"
+          ]
+        },
+        "draft_directory": {
+          "const": "exports/draft"
+        },
+        "release_directory": {
+          "const": "exports/released"
+        }
+      }
+    },
+    "release": {
+      "const": {
+        "human_approval_required": true,
+        "checksum_required": true,
+        "overwrite_existing_revision": false
+      }
+    }
+  }
+}

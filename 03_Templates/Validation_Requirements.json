@@ -1,0 +1,30 @@
+﻿{
+  "schema_version": "1.0",
+  "project_id": "REPLACE_PROJECT_ID",
+  "revision": "REPLACE_DESIGN_REVISION",
+  "units": "mm",
+  "requirements": {
+    "valid_geometry": true,
+    "solid_count": 1,
+    "dimensions": {
+      "x": {"nominal": 100.0, "tolerance": 0.01},
+      "y": {"nominal": 60.0, "tolerance": 0.01},
+      "z": {"nominal": 8.0, "tolerance": 0.01}
+    },
+    "volume": {"nominal": 46938.1417, "tolerance": 0.1},
+    "holes": {
+      "type": "through",
+      "count": 4,
+      "diameter": 6.5,
+      "diameter_tolerance": 0.01,
+      "axis": "Z",
+      "axis_tolerance": 0.01,
+      "centers_xy": [[-40, -20], [-40, 20], [40, -20], [40, 20]],
+      "position_tolerance": 0.01,
+      "spacing": {
+        "nominal": [40.0, 40.0, 80.0, 80.0, 89.4427191, 89.4427191],
+        "tolerance": 0.01
+      }
+    }
+  }
+}

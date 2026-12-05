@@ -15,7 +15,8 @@ EDGE_OFFSET = 10.0
 # GENERATE GEOMETRY
 # =====================================
 
-def build_model():
+def build_model() -> cq.Workplane:
+    """Build the centered mounting plate without modifying the filesystem."""
     plate = (
         cq.Workplane("XY")
         .box(LENGTH, WIDTH, THICKNESS)
@@ -31,38 +32,23 @@ def build_model():
     return plate
 
 
-model = build_model()
+def main() -> None:
+    """Validate and export the example when invoked as a standalone script."""
+    model = build_model()
+    assert model.val().isValid()
+    assert len(model.solids().vals()) == 1
 
-# =====================================
-# BASIC VALIDATION
-# =====================================
+    bounds = model.val().BoundingBox()
+    assert abs(bounds.xlen - LENGTH) < 0.001
+    assert abs(bounds.ylen - WIDTH) < 0.001
+    assert abs(bounds.zlen - THICKNESS) < 0.001
 
-assert model.val().isValid()
-assert len(model.solids().vals()) == 1
+    output = Path(__file__).resolve().parent.parent / "exports"
+    output.mkdir(parents=True, exist_ok=True)
+    cq.exporters.export(model, str(output / "mounting_plate.step"))
+    cq.exporters.export(model, str(output / "mounting_plate.stl"))
+    print("Model generated successfully.")
 
-bounds = model.val().BoundingBox()
 
-assert abs(bounds.xlen - LENGTH) < 0.001
-assert abs(bounds.ylen - WIDTH) < 0.001
-assert abs(bounds.zlen - THICKNESS) < 0.001
-
-# =====================================
-# EXPORT FILES
-# =====================================
-
-output = (
-    Path(__file__).resolve().parent.parent
-    / "exports"
-)
-
-output.mkdir(parents=True, exist_ok=True)
-
-cq.exporters.export(
-    model, str(output / "mounting_plate.step")
-)
-
-cq.exporters.export(
-    model, str(output / "mounting_plate.stl")
-)
-
-print("Model generated successfully.")
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,27 @@
+﻿{
+  "schema_version": 1,
+  "project_id": "EXP-001_Mounting_Plate",
+  "revision": "V1.2 commissioning baseline",
+  "units": "mm",
+  "coordinate_system": "step_xyz",
+  "inspections": {
+    "valid_geometry": {"nominal": true},
+    "solid_count": {"nominal": 1},
+    "bbox_x": {"nominal": 100.0, "tolerance": 0.01},
+    "bbox_y": {"nominal": 60.0, "tolerance": 0.01},
+    "bbox_z": {"nominal": 8.0, "tolerance": 0.01},
+    "volume": {"nominal": 46938.1417, "tolerance": 0.1},
+    "hole_count": {"nominal": 4},
+    "hole_diameters": {"nominal": [6.5, 6.5, 6.5, 6.5], "tolerance": 0.01},
+    "hole_axes": {"nominal": [0, 0, 1], "tolerance": 0.01},
+    "hole_centers": {
+      "nominal": [[-40, -20, 0], [-40, 20, 0], [40, -20, 0], [40, 20, 0]],
+      "tolerance": 0.01
+    },
+    "hole_spacing": {
+      "nominal": [40.0, 40.0, 80.0, 80.0, 89.4427191, 89.4427191],
+      "tolerance": 0.01
+    },
+    "through_hole_count": {"nominal": 4}
+  }
+}

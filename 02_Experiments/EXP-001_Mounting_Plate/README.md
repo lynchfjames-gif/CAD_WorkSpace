@@ -30,10 +30,10 @@ python -m pip install -r requirements.txt
 python 02_Experiments/EXP-001_Mounting_Plate/src/mounting_plate.py
 ```
 
-The script writes mounting_plate.step and mounting_plate.stl to this experiment's exports directory. Generated exports are ignored by Git by default.
+Direct execution writes mounting_plate.step and mounting_plate.stl to this experiment's exports directory. Import `build_model()` to build the plate without writing files. Generated exports are ignored by Git by default.
 
 ## Validation
 
 The script asserts solid validity, one solid, and bounding box dimensions within 0.001 mm of nominal (a numerical check, not a manufacturing tolerance). Verify the four through-holes, diameters, pattern and exported files separately. No structural verification is implied. Record the results in validation before release.
 
-The example has not yet been executed in the intended CAD environment.
+The saved commissioning reports in `validation/` record the independent STEP inspection. Use the validator's stdout mode to inspect the existing STEP without writing another report.

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "STEP inspection report",
+  "type": "object",
+  "required": ["project_id", "revision", "model_filename", "model_sha256", "requirements_sha256", "inspection_timestamp", "run_id", "software", "overall_result", "results", "limitations"],
+  "properties": {
+    "project_id": {"type": "string", "minLength": 1},
+    "revision": {"type": "string", "minLength": 1},
+    "model_filename": {"type": "string", "minLength": 1},
+    "model_sha256": {"$ref": "#/$defs/sha256"},
+    "requirements_sha256": {"$ref": "#/$defs/sha256"},
+    "inspection_timestamp": {"type": "string", "format": "date-time"},
+    "run_id": {"type": "string", "minLength": 1},
+    "software": {"type": "object", "additionalProperties": {"type": "string"}},
+    "overall_result": {"enum": ["PASS", "FAIL", "NOT_CHECKED", "ERROR"]},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "results": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["check_id", "characteristic", "expected", "actual", "lower_limit", "upper_limit", "tolerance", "deviation", "unit", "required", "status", "method", "message"],
+        "properties": {
+          "check_id": {"type": "string", "minLength": 1},
+          "characteristic": {"type": "string", "minLength": 1},
+          "tolerance": {"type": "number", "minimum": 0},
+          "unit": {"type": ["string", "null"]},
+          "required": {"type": "boolean"},
+          "status": {"enum": ["PASS", "FAIL", "NOT_CHECKED", "NOT_APPLICABLE", "ERROR"]},
+          "method": {"type": "string"},
+          "message": {"type": ["string", "null"]}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

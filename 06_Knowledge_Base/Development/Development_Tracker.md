@@ -1,18 +1,18 @@
 # CAD_WorkSpace V1.2 — Development Tracker
 
-Revision A | 2026-12-05 | Master planning scope approved; implementation pending separate approval
+Revision A | Milestone A conditionally accepted | Final Git commit authorization pending
 
-## Baseline and current gate
+## Planning baseline
 
 V1.0 repository foundation verified at commit 7c3553d6ecb6e0d16276f2ab4d7715053554746f before this documentation change. V1.1 core workstation capabilities demonstrated in prior local screenshots/audit; latest local preview and validation implementation/test results remain unconfirmed. No local files inspected or changed by this planning approval. No software or experiment modifications authorized.
 
-Next action: safely synchronize these six documents without discarding local work, then run the read-only baseline audit in V1.2_Master_Plan.md. Stop for approval of Milestone A and exact file scope.
+The planning baseline called for a read-only audit and approval of the exact Milestone A implementation scope. The current checkpoint is recorded under Milestone A final engineering approval below.
 
 | ID | Module | Milestone | Provisional status | Evidence / next action |
 |---|---|---|---|---|
-| 01 | cad_preview.py | A | Previously specified; local status unverified | Inspect local files and tests; verify OCP 3939 and alternate port |
-| 02 | cad_validate.py | A | Development assigned previously; local status unverified | Inspect independent STEP checks, requirements and tests |
-| 03 | cad_export.py | A | Planned | Develop only after validated interfaces and authorization |
+| 01 | cad_preview.py | A | Conditionally accepted | Live viewer on 3939 and alternate loopback relay passed; separately bound viewer deferred |
+| 02 | cad_validate.py | A | Conditionally accepted | Independent STEP inspection and headless regression passed |
+| 03 | cad_export.py | A | Conditionally accepted | Headless STEP/STL draft and simulated release tests passed |
 | 04 | new_project.py | B | Planned | After A approval |
 | 05 | environment_check.py | B | Planned | After A approval |
 | 06 | drawing_generator.py | C | Planned | Backend/dependencies require review |
@@ -25,13 +25,13 @@ Next action: safely synchronize these six documents without discarding local wor
 
 | Milestone | Target tests | Status |
 |---|---:|---|
-| A Core CAD toolchain | 53 | Awaiting baseline and separate authorization |
+| A Core CAD toolchain | 53 | Conditionally accepted; final Git commit authorization pending |
 | B Infrastructure | 24 | Pending A |
 | C Engineering documentation | 50 | Pending B |
 | D Integrated automation | 20 | Pending C |
 | E Dashboard | 12 | Deferred implementation |
 
-Total planned 159; executed/approved under this documentation change: none. Module approvals not yet recorded.
+Total planned across V1.2 is 159. Milestone A test results are recorded below.
 
 ## Decision log
 
@@ -50,6 +50,35 @@ Total planned 159; executed/approved under this documentation change: none. Modu
 4. Verify reference geometry, actual checksums and approved digital tolerances.
 5. Select drawing/dashboard backends and tested dependency versions at relevant milestones.
 6. Confirm GitHub remains public; avoid proprietary information. No repository settings changes authorized.
+
+## Milestone A implementation checkpoint
+
+- User approved implementation after the read-only baseline and exact file scope review. Preview and validator work used the existing workspace interpreter and packages. The local commissioning requirements, reports, and exports were preserved.
+- Preview passed 13 cases in a run with the live VS Code viewer on 3939 and an ephemeral alternate loopback port forwarded to that viewer. A separately bound native alternate viewer was not exercised. Preview failures now use the shared execution exit code.
+- The validator accepts the Revision A requirements shape and the local commissioning format. The canonical template passed 12 checks in stdout mode on the existing EXP-001 STEP. Validation remains independent of the OCP viewer and uses the CadQuery OCP geometry kernel.
+- The workspace suite ran with `python -B -m pytest -p no:cacheprovider 05_Tools/tests` and `CAD_PREVIEW_DEFAULT_PORT=3939`. Results were 47 passed and one alternate-port case skipped because that run did not start the relay. This includes 34 validator cases and the EXP-001 factory and baseline regression. The regression verified preservation of the STEP, STL, source, and inspection requirements during factory import and use.
+- The subsequent pre-export run used the same pytest command with both viewer test variables set. Results were 53 passed, zero failed and zero skipped (13 preview, 37 validator, three EXP-001 regression cases). The alternate route used an ephemeral localhost relay to the live viewer. Export's 20 planned cases remain pending. Factory geometry matched independently imported STEP in volume, surface area, centroid, and both Boolean difference volumes. Standalone execution generated and validated a fresh STEP and created an STL in a temporary experiment.
+- The export gate was subsequently approved, including the EXP-001 digital STL limits of 0.01 mm per envelope extent and 0.05 mm bidirectional surface deviation. The implementation now generates unique STEP/STL drafts, independently inspects both formats, and binds evidence to the exact bytes. The Windows release code stages verified copies and publishes a complete revision with a no-replace rename. Release is gated on a separate human approval and mandatory inspection passes.
+
+The pre-export regression run verified these SHA-256 values before and after the suite.
+
+| Protected EXP-001 file | SHA-256 |
+|---|---|
+| `exports/mounting_plate.step` | `4e7a1b0fecac77a5e19343f9d5ea9b557c63c1891236c1f3785a424417b4fba3` |
+| `exports/mounting_plate.stl` | `1fceb4e3bfb146df4abe07cb6e75247d7ad19cbb41de8a8a3947b4c6901eb310` |
+| `validation/requirements.json` | `a56eeae7d2e049f0b338dc1dbf4faf94cbb75dfa458f7ffd76effc5b96386025` |
+| `validation/cad_validation_20261205T230424986713Z_df4bb23b.json` | `1932efa245476224346da8899fdfc793877fcd45e42d672f1ddfbf4728f96250` |
+| `validation/cad_validation_20261205T230424986713Z_df4bb23b.md` | `c0ea920d4d39b0e2ac9bfc1d4ae870d0f566c5495dd78d10081c523714edf43a` |
+| `validation/pytest_20261205T2304229737124Z.xml` | `ca9de4884edd86a7ae283c62e399734f1901ea70d1673539bf379b11ce075c48` |
+
+### Milestone A final engineering approval gate
+
+- Full acceptance run with workspace Python 3.12.2 used `python -B -m pytest --import-mode=importlib -p no:cacheprovider 05_Tools/tests`. Results were 92 passed, zero failed and zero skipped in 36.74 seconds (39 export, 13 preview, 37 validation and three EXP-001 regression cases). The export fixture adjustment was checked again with all 17 export unit cases passing. Both preview tests used the live viewer, with the alternate route provided by a localhost relay to 3939. A separately bound native alternate viewer remains unverified.
+- EXP-001's temporary candidate STEP passed its required geometry checks. It measured 100 × 60 × 8 mm, four Ø6.5 mm through-holes on the native Z axis, one valid solid, volume 46,938.141683 mm³, and area 14,947.986693 mm². The STL passed nine mandatory checks, with 2,044 facets, one connected component, 46,938.581844 mm³ signed volume, zero XYZ extent deviation, and a conservative bidirectional surface bound of 0.001012382 mm.
+- Simulated promotion in a temporary project preserved every approved byte. Stale and mismatched evidence, failed and incomplete inspections, invalid approval, revision collisions and an interrupted promotion were exercised. The headless subprocess blocked network activity and viewer and GUI imports. No actual manufacturing release or repository publication occurred.
+- The full run verified all six protected SHA-256 values before and after testing. Tests and simulated approvals were temporary. No dependency changes were made. The surface method covers the supported rectangular, Z-extruded bore profile. Other profiles block release when the required checks cannot be proven. Provenance binds the configured standalone source file, and the approval record assumes a trusted local workflow.
+- The engineering review conditionally accepted Milestone A and deferred a separately bound native alternate viewer. Final Git commit authorization is pending. The code, configuration, schemas, tests, documentation, and unchanged commissioning requirements are the proposed version-control scope. The original inspection reports, pytest XML, and original CAD exports remain local evidence.
+- Final pre-commit verification reran the complete suite against the final Python source and configuration. All 92 tests passed with zero failures or skips in 37.30 seconds. The alternate route was a temporary loopback relay on port 55390 to the viewer on 3939. The six protected hashes and EXP-001 export inventory matched before and after the run. The index remained empty.
 
 ## Milestone record template
 

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Revision A STEP inspection requirements",
+  "type": "object",
+  "required": ["schema_version", "project_id", "revision", "units", "requirements"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "project_id": {"type": "string", "pattern": "\\S"},
+    "revision": {"type": "string", "pattern": "\\S"},
+    "units": {"const": "mm"},
+    "material_density_kg_per_mm3": {"type": "number", "exclusiveMinimum": 0},
+    "requirements": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "valid_geometry": {"const": true},
+        "solid_count": {"type": "integer", "minimum": 0},
+        "dimensions": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "x": {"$ref": "#/$defs/check"},
+            "y": {"$ref": "#/$defs/check"},
+            "z": {"$ref": "#/$defs/check"}
+          }
+        },
+        "holes": {
+          "type": "object",
+          "required": ["type", "count"],
+          "additionalProperties": false,
+          "properties": {
+            "type": {"const": "through"},
+            "count": {"type": "integer", "minimum": 0},
+            "diameter": {"type": "number", "exclusiveMinimum": 0},
+            "diameter_tolerance": {"$ref": "#/$defs/tolerance"},
+            "axis": {"enum": ["X", "Y", "Z"]},
+            "axis_tolerance": {"$ref": "#/$defs/tolerance"},
+            "centers_xy": {
+              "type": "array",
+              "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}
+            },
+            "position_tolerance": {"$ref": "#/$defs/tolerance"},
+            "spacing": {"$ref": "#/$defs/check"}
+          },
+          "if": {"required": ["centers_xy"]},
+          "then": {"required": ["axis"], "properties": {"axis": {"const": "Z"}}}
+        }
+      },
+      "additionalProperties": {"$ref": "#/$defs/check"}
+    }
+  },
+  "$defs": {
+    "tolerance": {"type": "number", "minimum": 0},
+    "check": {
+      "type": "object",
+      "required": ["nominal"],
+      "additionalProperties": false,
+      "properties": {
+        "nominal": {},
+        "tolerance": {"$ref": "#/$defs/tolerance"},
+        "required": {"type": "boolean"}
+      }
+    }
+  }
+}
