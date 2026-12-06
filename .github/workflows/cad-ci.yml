@@ -97,13 +97,72 @@ jobs:
               if ($diagnosticExit -eq 0) { $diagnosticExit = 1 }
           }
           exit $diagnosticExit
+      - name: Prepare isolated portable test root
+        id: portable-temp
+        run: |
+          $cadPython = Join-Path $env:RUNNER_TEMP 'headless\Scripts\python.exe'
+          @'
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tempfile
+
+          sys.path.insert(0, "05_Tools")
+          from cad_core.config import AUTHORITY_ROOT, safe_path
+
+          runner = safe_path(Path(os.environ["RUNNER_TEMP"])).resolve(strict=True)
+          root = safe_path(Path(tempfile.mkdtemp(prefix="cad-portable-", dir=runner)))
+          if root != root.resolve(strict=True) or root.parent != runner:
+              raise RuntimeError("Portable temporary root is not a canonical runner child")
+          for outside in (Path.cwd().resolve(), AUTHORITY_ROOT.resolve()):
+              if outside.is_relative_to(root) or root.is_relative_to(outside):
+                  raise RuntimeError("Portable temporary root overlaps a protected location")
+          basetemp = safe_path(root / "pytest")
+          if basetemp.parent != root or basetemp.exists():
+              raise RuntimeError("Pytest base directory must be a fresh dedicated child")
+
+          probe = '''
+          import os
+          from pathlib import Path
+          import runpy
+          import sys
+          import tempfile
+
+          sys.path.insert(0, "05_Tools")
+          from cad_core.config import load_project_v2, safe_path
+
+          root = safe_path(Path(os.environ["TMPDIR"]))
+          selected = safe_path(Path(tempfile.gettempdir()))
+          if selected != root or selected.resolve(strict=True) != root:
+              raise RuntimeError("Python temporary directory differs from the canonical test root")
+          fixture = runpy.run_path("05_Tools/tests/integration/test_milestone_c_package.py")
+          probe = root / "isolation-probe"
+          probe.mkdir()
+          authority = probe / "authority"
+          project = fixture["contract"](probe / "project", authority)
+          load_project_v2(project, _test_authority=authority)
+          '''
+          env = dict(os.environ, TMPDIR=str(root), TEMP=str(root), TMP=str(root))
+          subprocess.run([sys.executable, "-B", "-c", probe], env=env, check=True)
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+              print(f"root={root}", file=output)
+              print(f"basetemp={basetemp}", file=output)
+          print("Verified canonical runner temp root, dedicated pytest child, and separate simulation fixtures.")
+          '@ | & $cadPython -B -
+          exit $LASTEXITCODE
       - name: Run portable pytest suite
+        env:
+          TMPDIR: ${{ steps.portable-temp.outputs.root }}
+          TEMP: ${{ steps.portable-temp.outputs.root }}
+          TMP: ${{ steps.portable-temp.outputs.root }}
+          CAD_PYTEST_BASETEMP: ${{ steps.portable-temp.outputs.basetemp }}
         run: |
           $cadPython = Join-Path $env:RUNNER_TEMP 'headless\Scripts\python.exe'
           $junit = Join-Path $env:RUNNER_TEMP 'cad-ci-reports\junit.xml'
           $ErrorActionPreference = 'Stop'
           if (Test-Path -LiteralPath $junit) { Remove-Item -LiteralPath $junit -Force }
-          & $cadPython -B -m pytest -q --junitxml $junit -m 'not commissioning and not live_viewer'
+          & $cadPython -B -m pytest -q --junitxml $junit -m 'not commissioning and not live_viewer' --basetemp $env:CAD_PYTEST_BASETEMP
           if ($LASTEXITCODE -eq 0) {
               try {
                   $settings = New-Object System.Xml.XmlReaderSettings
