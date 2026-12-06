@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "project_id": "EXP-001",
+  "revision": "A",
+  "drawing_number": "DWG-001",
+  "units": "mm",
+  "coordinate_frame": "step_xyz",
+  "sheet": "A3",
+  "scale": "1:1",
+  "projection": "third_angle",
+  "views": [
+    "front",
+    "top",
+    "right",
+    "isometric"
+  ],
+  "formats": [
+    "PDF",
+    "SVG",
+    "DXF"
+  ],
+  "title_block": {
+    "title": "Mounting plate reference",
+    "sheet_number": 1,
+    "sheet_count": 1
+  },
+  "dimensions": [
+    {
+      "id": "overall-x",
+      "kind": "overall",
+      "axis": "x",
+      "nominal": 100,
+      "required": true
+    },
+    {
+      "id": "overall-y",
+      "kind": "overall",
+      "axis": "y",
+      "nominal": 60,
+      "required": true
+    },
+    {
+      "id": "overall-z",
+      "kind": "overall",
+      "axis": "z",
+      "nominal": 8,
+      "required": true
+    },
+    {
+      "id": "bores",
+      "kind": "hole_diameter",
+      "nominal": 6.5,
+      "required": true
+    },
+    {
+      "id": "bore-centers",
+      "kind": "hole_centers",
+      "nominal": [
+        [
+          -40,
+          -20
+        ],
+        [
+          -40,
+          20
+        ],
+        [
+          40,
+          -20
+        ],
+        [
+          40,
+          20
+        ]
+      ],
+      "required": true
+    },
+    {
+      "id": "spacing-x",
+      "kind": "hole_spacing",
+      "hole": 1,
+      "other_hole": 3,
+      "axis": "x",
+      "nominal": 80,
+      "required": true
+    },
+    {
+      "id": "spacing-y",
+      "kind": "hole_spacing",
+      "hole": 1,
+      "other_hole": 2,
+      "axis": "y",
+      "nominal": 40,
+      "required": true
+    }
+  ],
+  "notes": [
+    "Reference geometry for review."
+  ],
+  "show_hidden": true,
+  "centerlines": true
+}

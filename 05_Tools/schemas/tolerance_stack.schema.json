@@ -1,0 +1,311 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Draft linear dimensional tolerance stack v1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$"
+    },
+    "study_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$"
+    },
+    "units": {
+      "const": "mm"
+    },
+    "required_method": {
+      "enum": [
+        "worst_case",
+        "worst_case_and_rss"
+      ]
+    },
+    "acceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "minimum": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": "^[+-]?[0-9]+(?:\\.[0-9]+)?$"
+            }
+          ]
+        },
+        "maximum": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": "^[+-]?[0-9]+(?:\\.[0-9]+)?$"
+            }
+          ]
+        }
+      },
+      "required": [
+        "minimum",
+        "maximum"
+      ]
+    },
+    "contributors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$"
+          },
+          "variable_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$"
+          },
+          "nominal": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "^[+-]?[0-9]+(?:\\.[0-9]+)?$"
+              }
+            ]
+          },
+          "lower_deviation": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "^[+-]?[0-9]+(?:\\.[0-9]+)?$"
+              }
+            ]
+          },
+          "upper_deviation": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "^[+-]?[0-9]+(?:\\.[0-9]+)?$"
+              }
+            ]
+          },
+          "coefficient": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "^[+-]?[0-9]+(?:\\.[0-9]+)?$"
+              }
+            ]
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "part_number": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$"
+              },
+              "revision": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$"
+              },
+              "requirement_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$"
+              },
+              "characteristic_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$"
+              },
+              "approval_ref": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$"
+              },
+              "nominal_basis": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "part_number",
+              "revision",
+              "requirement_id",
+              "characteristic_id",
+              "approval_ref",
+              "nominal_basis",
+              "path",
+              "sha256"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "variable_id",
+          "nominal",
+          "lower_deviation",
+          "upper_deviation",
+          "coefficient"
+        ]
+      }
+    },
+    "statistics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "independence": {
+          "enum": [
+            "declared_independent",
+            "unknown",
+            "dependent"
+          ]
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "interval_sigma": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": "^[+-]?[0-9]+(?:\\.[0-9]+)?$"
+            }
+          ]
+        },
+        "variables": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "mean": {
+                "oneOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^[+-]?[0-9]+(?:\\.[0-9]+)?$"
+                  }
+                ]
+              },
+              "centered": {
+                "type": "boolean"
+              },
+              "standard_deviation": {
+                "oneOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^[+-]?[0-9]+(?:\\.[0-9]+)?$"
+                  }
+                ]
+              },
+              "distribution": {
+                "enum": [
+                  "normal",
+                  "uniform"
+                ]
+              },
+              "minimum": {
+                "oneOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^[+-]?[0-9]+(?:\\.[0-9]+)?$"
+                  }
+                ]
+              },
+              "maximum": {
+                "oneOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^[+-]?[0-9]+(?:\\.[0-9]+)?$"
+                  }
+                ]
+              }
+            },
+            "required": []
+          }
+        },
+        "monte_carlo": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "samples": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 1000000
+            },
+            "seed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            }
+          },
+          "required": [
+            "samples",
+            "seed"
+          ]
+        }
+      },
+      "required": [
+        "independence"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "project_id",
+    "revision",
+    "study_id",
+    "units",
+    "required_method",
+    "acceptance",
+    "contributors"
+  ],
+  "description": "Runtime verifies identity uniqueness, source safety, numerical bounds, variable consistency, and qualification of statistical assumptions."
+}

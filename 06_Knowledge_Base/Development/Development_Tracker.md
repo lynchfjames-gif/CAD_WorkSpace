@@ -232,6 +232,160 @@ Proposed commit message
 Complete Milestone B project infrastructure, reproducible environments, and portable testing
 ```
 
+## Milestone C.1 drawing implementation
+
+Gate C-A approved the bounded drawing backend and the 12 paths recorded in
+[the C.1 implementation plan](Milestone_C_Implementation_Plan.md). The
+baseline is the published Milestone B commit
+`dd6ca9d4abe4578e4ce6dbed05866b88a79dadee` on `main`. Original EXP-001 files,
+the workflow, dependency profiles and manufacturing release code retain their
+Milestone B contents.
+
+The drawing CLI independently imports a STEP solid, measures native
+geometry, projects with OCP and emits draft vector sheets and an inspection
+report in a unique directory. PDF and SVG share a fixed physical scale.
+DXF independently reopens and audits the bounded analytic top profile.
+Unsupported required checks stay `NOT_CHECKED` and produce an incomplete
+result. See the [implemented and deferred schema contracts](Milestone_C_Schema_Contracts.md).
+
+C.1 acceptance covers an independent 100 × 60 × 8 mm STEP plate,
+four Ø6.5 mm bores at X ±40 and Y ±20, and center spacing of
+80 mm and 40 mm. The temporary review run exercises A3 third-angle at 1:1,
+ANSI B first-angle at 1:1 and A4 third-angle at 1:2. All six scales are
+covered by an emitted calibration segment. The A3 sample also includes the
+1:1 millimeter DXF with four lines and four circles plus a draft annotation.
+Controlled PDF verification covers the generated vector profile. Native
+PDF rendering is a separate visual check. Complex drawing features and
+general curve equivalence remain outside supported verification.
+
+The complete portable suite ran with `python -B -m pytest -q` on the
+existing Windows x64 Python 3.12.2 environment. It returned 184 passed,
+zero failed, zero skipped and four deselected in 42.02 seconds, including
+38 added drawing cases. All three temporary runs passed required emitted
+file checks. The six protected SHA-256 values, both lock hashes and the
+workspace package inventory match the baseline. The Git index remains
+empty and the three pre-existing commissioning records remain local.
+
+Pending C.1 engineering acceptance. C.2 and Gate C-B remain separate stages.
+
 ## Milestone record template
 
 For each separately authorized milestone record: exact scope and authorization, changed paths, implementation summary, dependency changes, test command/results, regression results, independent engineering evidence, limitations, open issues, Git status, review decision and next approval request. Update this tracker only within approved scope. No milestone is approved for implementation by this tracker.
+
+
+## Milestone C.2 bill of materials implementation
+
+Revision A accepted C.1 for bounded draft drawings and authorized C.2 only.
+The six new BOM files and four append-only documentation updates are listed
+in the [implementation plan](Milestone_C_Implementation_Plan.md). The
+cumulative scope is 18 paths relative to the published Milestone B baseline.
+
+The BOM generator and independent inspector use the Python standard library.
+The inspector recomputes quantities from incoming occurrence edges, checks
+monetary and mass arithmetic with rational values, reopens CSV and Markdown,
+and checks the saved manifest and artifact hashes. See the
+[implemented manifest and report contract](Milestone_C_Schema_Contracts.md).
+
+The complete portable report was 229 passed, zero failed, zero skipped and
+four deselected in 42.56 seconds. The 45 new BOM cases include single-part,
+flat and nested assemblies, repeated components, revision separation,
+decimal precision, incomplete information, CSV safety, unsafe references,
+and stale or tampered evidence. Temporary sample runs and reinspection
+passed. The one-plate sample measured USD 2.35 in synthetic cost and 0.125 kg.
+The nested sample contains seven fasteners at revision A, two at revision B,
+two plates and six washers. Its known synthetic cost subtotal is USD 5.90,
+with washer cost unknown. Its mass total is 0.311 kg. Assembly-level amounts
+do not contribute to leaf totals.
+
+The eight C.1 implementation, template, schema and test files match the
+recorded hashes exactly. The four C.1 documentation paths retain the exact
+accepted byte prefixes and add only C.2 records. The six protected EXP-001
+hashes, both lock hashes and workspace package inventory match the baseline.
+The Git index remains empty. C.2 engineering acceptance is pending, and
+C.3 and Gate C-B remain separate stages.
+
+## Final Milestone C verification for Gate C-C
+
+Gate C-A and Gate C-B approved the drawing and package design stages. C.1
+implemented controlled technical drawing generation and inspection, C.2
+implemented BOM generation and manifest consistency inspection, C.3 implemented
+signed linear tolerance analysis, and C.4 implemented controlled package
+release. The discipline specifications and legacy export contract use v1.0.
+The managed project, geometry draft, release manifest, approval and controlled
+drawing evidence use v2.0. C.5 completed local system verification and corrected
+mandatory CI evidence gates. Gate C-C engineering acceptance and local commit
+authorization remain pending.
+
+The 338 accepted portable cases were retained. Six system cases and 21
+PowerShell evidence cases brought the final portable count to 365, with four
+commissioning cases deselected in each profile. Headless passed in
+246.97 seconds and preview passed in 247.28
+seconds, with zero failures or skips in either portable profile. The original
+EXP-001 history passed two cases. The default live viewer passed and the
+unconfigured alternate viewer skipped. Both profiles used 64-bit Python
+3.12.2, verified all 49 and 73 pins respectively, passed pip check and core CAD
+diagnostics, and used the fresh 119-file source snapshot. Preview diagnostics
+also passed.
+
+The Windows 2025 CI contract retains the three SHA-pinned actions, read-only
+contents access, headless dependency lock installation, consistency checks,
+portable selection, 20-minute timeout and 14-day report retention. Missing,
+empty, malformed, contradictory and stale mandatory evidence fails locally.
+Original nonzero exits and available failed-run report evidence are preserved.
+A hosted run on the separately authorized published commit must confirm the
+actual portable results, diagnostics, JUnit evidence and artifact upload.
+Hosted verification is pending.
+
+Production ReleaseAuthority provisioning and external manufacturing
+distribution are uncommissioned. Administrator-controlled Windows permissions
+and trusted reviewer administration are required. Approval records carry no
+cryptographic signature. Human drawing layout and manufacturing-intent reviews
+remain mandatory. General-purpose STL inspection and automatic CAD assembly/BOM
+reconciliation remain deferred. Unsupported mandatory checks block release.
+Power-loss recovery and alternate native viewer commissioning remain open.
+
+The proposed commit is **Complete Milestone C engineering drawings, BOM,
+tolerance analysis, and controlled package release**. The exact scope contains
+37 paths, with 32 new paths and five published modifications. The three
+historical reports and generated CAD and package files are outside the scope.
+
+- `.github/workflows/cad-ci.yml`
+- `03_Templates/Assembly_Manifest.json`
+- `03_Templates/BOM_Template.csv`
+- `03_Templates/Drawing_Requirements.json`
+- `03_Templates/Project_Config.v2.json`
+- `03_Templates/Tolerance_Stack.json`
+- `05_Tools/README.md`
+- `05_Tools/bom_generator.py`
+- `05_Tools/cad_core/config.py`
+- `05_Tools/cad_core/deliverables.py`
+- `05_Tools/cad_core/drawing.py`
+- `05_Tools/cad_core/release_v2.py`
+- `05_Tools/cad_export.py`
+- `05_Tools/drawing_generator.py`
+- `05_Tools/schemas/assembly_manifest.schema.json`
+- `05_Tools/schemas/deliverable_inspection.schema.json`
+- `05_Tools/schemas/drawing_requirements.schema.json`
+- `05_Tools/schemas/geometry_draft_v2.schema.json`
+- `05_Tools/schemas/project_v2.schema.json`
+- `05_Tools/schemas/release_approval_v2.schema.json`
+- `05_Tools/schemas/release_manifest_v2.schema.json`
+- `05_Tools/schemas/tolerance_stack.schema.json`
+- `05_Tools/tests/fixtures/assembly_manifest.json`
+- `05_Tools/tests/fixtures/drawing_plate.json`
+- `05_Tools/tests/fixtures/reference_geometry.py`
+- `05_Tools/tests/fixtures/tolerance_stack.json`
+- `05_Tools/tests/integration/test_milestone_c_package.py`
+- `05_Tools/tests/regression/test_milestone_c_regression.py`
+- `05_Tools/tests/unit/test_bom_generator.py`
+- `05_Tools/tests/unit/test_drawing_generator.py`
+- `05_Tools/tests/unit/test_release_v2.py`
+- `05_Tools/tests/unit/test_tolerance_analysis.py`
+- `05_Tools/tolerance_analysis.py`
+- `06_Knowledge_Base/Development/Development_Tracker.md`
+- `06_Knowledge_Base/Development/Milestone_C_Implementation_Plan.md`
+- `06_Knowledge_Base/Development/Milestone_C_Reference_Experiments.md`
+- `06_Knowledge_Base/Development/Milestone_C_Schema_Contracts.md`
+
+Separate approval is required for a local commit and subsequent publication.
+No production release is authorized.

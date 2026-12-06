@@ -1,0 +1,159 @@
+{
+  "schema_version": "1.0",
+  "project_id": "PRJ-900",
+  "revision": "A",
+  "root": {
+    "part_number": "SENSOR-BRACKET",
+    "revision": "A"
+  },
+  "currency": "USD",
+  "cost_basis": "synthetic",
+  "components": [
+    {
+      "part_number": "SENSOR-BRACKET",
+      "revision": "A",
+      "description": "Synthetic sensor bracket assembly",
+      "classification": "ASSEMBLY",
+      "unit_cost": "99.99",
+      "unit_mass_kg": "9.99"
+    },
+    {
+      "part_number": "BRACKET-CELL",
+      "revision": "A",
+      "description": "Synthetic mounting cell",
+      "classification": "ASSEMBLY"
+    },
+    {
+      "part_number": "PLATE",
+      "revision": "A",
+      "description": "Reference plate",
+      "classification": "MAKE",
+      "material": "Synthetic aluminum reference",
+      "finish": "Synthetic test finish",
+      "unit_cost": "2.35",
+      "unit_mass_kg": "0.125"
+    },
+    {
+      "part_number": "FASTENER",
+      "revision": "A",
+      "description": "Reference fastener",
+      "classification": "BUY",
+      "supplier": "Synthetic Test Supplier",
+      "supplier_part_number": "TEST-F-A",
+      "unit_cost": "0.10",
+      "unit_mass_kg": "0.005"
+    },
+    {
+      "part_number": "FASTENER",
+      "revision": "B",
+      "description": "Reference fastener revision B",
+      "classification": "BUY",
+      "manufacturer": "Synthetic Test Manufacturer",
+      "manufacturer_part_number": "TEST-F-B",
+      "unit_cost": "0.25",
+      "unit_mass_kg": "0.007"
+    },
+    {
+      "part_number": "WASHER",
+      "revision": "A",
+      "description": "Reference washer",
+      "classification": "BUY",
+      "supplier": "Synthetic Test Supplier",
+      "supplier_part_number": "TEST-W",
+      "unit_mass_kg": "0.002"
+    }
+  ],
+  "occurrences": [
+    {
+      "id": "ROOT-CELL",
+      "parent": {
+        "part_number": "SENSOR-BRACKET",
+        "revision": "A"
+      },
+      "child": {
+        "part_number": "BRACKET-CELL",
+        "revision": "A"
+      },
+      "quantity": 2,
+      "units": "EA"
+    },
+    {
+      "id": "ROOT-FASTENER",
+      "parent": {
+        "part_number": "SENSOR-BRACKET",
+        "revision": "A"
+      },
+      "child": {
+        "part_number": "FASTENER",
+        "revision": "A"
+      },
+      "quantity": 1,
+      "units": "EA"
+    },
+    {
+      "id": "ROOT-FASTENER-B",
+      "parent": {
+        "part_number": "SENSOR-BRACKET",
+        "revision": "A"
+      },
+      "child": {
+        "part_number": "FASTENER",
+        "revision": "B"
+      },
+      "quantity": 2,
+      "units": "EA"
+    },
+    {
+      "id": "CELL-PLATE",
+      "parent": {
+        "part_number": "BRACKET-CELL",
+        "revision": "A"
+      },
+      "child": {
+        "part_number": "PLATE",
+        "revision": "A"
+      },
+      "quantity": 1,
+      "units": "EA"
+    },
+    {
+      "id": "CELL-FASTENER",
+      "parent": {
+        "part_number": "BRACKET-CELL",
+        "revision": "A"
+      },
+      "child": {
+        "part_number": "FASTENER",
+        "revision": "A"
+      },
+      "quantity": 3,
+      "units": "EA"
+    },
+    {
+      "id": "CELL-WASHER-1",
+      "parent": {
+        "part_number": "BRACKET-CELL",
+        "revision": "A"
+      },
+      "child": {
+        "part_number": "WASHER",
+        "revision": "A"
+      },
+      "quantity": 2,
+      "units": "EA"
+    },
+    {
+      "id": "CELL-WASHER-2",
+      "parent": {
+        "part_number": "BRACKET-CELL",
+        "revision": "A"
+      },
+      "child": {
+        "part_number": "WASHER",
+        "revision": "A"
+      },
+      "quantity": 1,
+      "units": "EA"
+    }
+  ]
+}

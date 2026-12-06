@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bounded draft drawing requirements",
+  "description": "Runtime also checks Windows-safe tokens, ordered bore centers, unique axes and IDs, printable Windows-1252 text, and sheet ranges.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "revision",
+    "drawing_number",
+    "units",
+    "coordinate_frame",
+    "sheet",
+    "scale",
+    "projection",
+    "views",
+    "formats",
+    "title_block",
+    "dimensions"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+    },
+    "drawing_number": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+    },
+    "units": {
+      "const": "mm"
+    },
+    "coordinate_frame": {
+      "const": "step_xyz"
+    },
+    "sheet": {
+      "enum": [
+        "A3",
+        "A4",
+        "ANSI_B"
+      ]
+    },
+    "scale": {
+      "enum": [
+        "1:10",
+        "1:5",
+        "1:2",
+        "1:1",
+        "2:1",
+        "5:1"
+      ]
+    },
+    "projection": {
+      "enum": [
+        "first_angle",
+        "third_angle"
+      ]
+    },
+    "views": {
+      "const": [
+        "front",
+        "top",
+        "right",
+        "isometric"
+      ]
+    },
+    "formats": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "PDF",
+          "SVG",
+          "DXF"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "title_block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "sheet_number",
+        "sheet_count"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "sheet_number": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999
+        },
+        "sheet_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999
+        }
+      }
+    },
+    "dimensions": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "nominal",
+              "required",
+              "axis"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+              },
+              "kind": {
+                "const": "overall"
+              },
+              "nominal": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "axis": {
+                "enum": [
+                  "x",
+                  "y",
+                  "z"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "nominal",
+              "required"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+              },
+              "kind": {
+                "const": "hole_diameter"
+              },
+              "nominal": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "hole": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "nominal",
+              "required"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+              },
+              "kind": {
+                "const": "hole_centers"
+              },
+              "nominal": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "required": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "nominal",
+              "required",
+              "hole",
+              "other_hole"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+              },
+              "kind": {
+                "const": "hole_spacing"
+              },
+              "nominal": {
+                "type": "number",
+                "minimum": 0
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "hole": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "other_hole": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "axis": {
+                "enum": [
+                  "x",
+                  "y"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "maxItems": 24
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      },
+      "maxItems": 12
+    },
+    "show_hidden": {
+      "type": "boolean"
+    },
+    "centerlines": {
+      "type": "boolean"
+    },
+    "required_checks": {
+      "type": "array",
+      "items": {
+        "const": "general_curve_equivalence"
+      },
+      "maxItems": 1
+    }
+  }
+}

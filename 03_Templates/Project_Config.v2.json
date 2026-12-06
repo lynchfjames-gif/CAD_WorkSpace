@@ -1,0 +1,75 @@
+{
+  "schema_version": "2.0",
+  "project_id": "PRJ-000",
+  "revision": "A",
+  "status": "CONCEPT",
+  "units": {
+    "length": "mm",
+    "angle": "deg",
+    "mass": "kg",
+    "force": "N"
+  },
+  "geometry": {
+    "engine": "cadquery",
+    "source": "src/model.py",
+    "factory": "build_model",
+    "source_dependencies": []
+  },
+  "geometry_requirements": {
+    "path": "validation/requirements.json",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "bytes": 0
+  },
+  "release_scope": "manufacturing_engineering_package",
+  "deliverable_obligations": {
+    "drawing": {
+      "type": "drawing",
+      "applicability": "REQUIRED",
+      "specification": {
+        "path": "drawings/drawing.json",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bytes": 0
+      },
+      "formats": [
+        "PDF",
+        "SVG"
+      ]
+    },
+    "bom": {
+      "type": "bom",
+      "applicability": "REQUIRED",
+      "specification": {
+        "path": "bom/assembly.json",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bytes": 0
+      },
+      "formats": [
+        "CSV",
+        "JSON",
+        "MD"
+      ]
+    },
+    "tolerance": {
+      "type": "tolerance",
+      "applicability": "REQUIRED",
+      "specification": {
+        "path": "analysis/stack.json",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bytes": 0
+      },
+      "formats": [
+        "JSON",
+        "MD"
+      ]
+    }
+  },
+  "distribution": [
+    {
+      "role": "STEP"
+    },
+    {
+      "role": "PDF",
+      "obligation_id": "drawing"
+    }
+  ]
+}

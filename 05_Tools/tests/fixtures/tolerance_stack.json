@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "project_id": "EXP-REF",
+  "revision": "A",
+  "study_id": "AXIAL-CLEARANCE",
+  "units": "mm",
+  "required_method": "worst_case",
+  "acceptance": {
+    "minimum": "0.050",
+    "maximum": "0.350"
+  },
+  "contributors": [
+    {
+      "id": "housing-term",
+      "variable_id": "housing",
+      "nominal": "60.00",
+      "lower_deviation": "-0.05",
+      "upper_deviation": "0.05",
+      "coefficient": 1,
+      "source": {
+        "part_number": "HOUSING",
+        "revision": "A",
+        "requirement_id": "C3-SYNTHETIC",
+        "characteristic_id": "housing",
+        "nominal_basis": "Synthetic independent axial reference",
+        "approval_ref": "C3-REV-A",
+        "path": "reference-source.txt",
+        "sha256": "42613b99accd766fbacad5e284ec92e1ca3783e6373265602ece56f88d90704e"
+      }
+    },
+    {
+      "id": "bearing-term",
+      "variable_id": "bearing",
+      "nominal": "40.00",
+      "lower_deviation": "-0.03",
+      "upper_deviation": "0.03",
+      "coefficient": -1,
+      "source": {
+        "part_number": "BEARING",
+        "revision": "A",
+        "requirement_id": "C3-SYNTHETIC",
+        "characteristic_id": "bearing",
+        "nominal_basis": "Synthetic independent axial reference",
+        "approval_ref": "C3-REV-A",
+        "path": "reference-source.txt",
+        "sha256": "42613b99accd766fbacad5e284ec92e1ca3783e6373265602ece56f88d90704e"
+      }
+    },
+    {
+      "id": "spacer-term",
+      "variable_id": "spacer",
+      "nominal": "19.80",
+      "lower_deviation": "-0.02",
+      "upper_deviation": "0.04",
+      "coefficient": -1,
+      "source": {
+        "part_number": "SPACER",
+        "revision": "A",
+        "requirement_id": "C3-SYNTHETIC",
+        "characteristic_id": "spacer",
+        "nominal_basis": "Synthetic independent axial reference",
+        "approval_ref": "C3-REV-A",
+        "path": "reference-source.txt",
+        "sha256": "42613b99accd766fbacad5e284ec92e1ca3783e6373265602ece56f88d90704e"
+      }
+    }
+  ]
+}

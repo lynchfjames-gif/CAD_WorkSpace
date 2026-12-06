@@ -1,0 +1,580 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "release_manifest_v2",
+  "$defs": {
+    "record": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "bytes"
+      ],
+      "additionalProperties": false
+    },
+    "artifact": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "artifact_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "bytes",
+        "artifact_id",
+        "role",
+        "format"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "2.0"
+        },
+        "project_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+        },
+        "draft_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+        },
+        "deliverable_run_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+        },
+        "obligation_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+        },
+        "deliverable_type": {
+          "enum": [
+            "drawing",
+            "bom",
+            "tolerance"
+          ]
+        },
+        "checked_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "requirements": {
+          "$ref": "#/$defs/record"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "root": {
+                "enum": [
+                  "project",
+                  "workspace",
+                  "draft"
+                ]
+              },
+              "role": {
+                "enum": [
+                  "factory",
+                  "module",
+                  "resource",
+                  "geometry_requirements",
+                  "specification",
+                  "exclusion",
+                  "component_reference",
+                  "dimensional_reference",
+                  "dependency_lock",
+                  "candidate_step"
+                ]
+              }
+            },
+            "required": [
+              "path",
+              "sha256",
+              "bytes",
+              "root",
+              "role"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifact"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "native_reports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "software": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "check_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "requirement_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "status": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "ERROR",
+                  "NOT_CHECKED",
+                  "NOT_APPLICABLE"
+                ]
+              },
+              "expected": {},
+              "actual": {},
+              "method": {
+                "type": "string",
+                "minLength": 1
+              },
+              "units": {
+                "type": "string",
+                "minLength": 1
+              },
+              "limits": {},
+              "locator": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "check_id",
+              "requirement_id",
+              "required",
+              "status",
+              "expected",
+              "actual",
+              "method"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "overall_result": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "ERROR",
+            "NOT_CHECKED",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "human_review_items": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "schema_version",
+        "project_id",
+        "revision",
+        "draft_id",
+        "deliverable_run_id",
+        "obligation_id",
+        "deliverable_type",
+        "checked_at_utc",
+        "requirements",
+        "inputs",
+        "artifacts",
+        "native_reports",
+        "software",
+        "results",
+        "overall_result",
+        "limitations"
+      ],
+      "additionalProperties": false
+    },
+    "controlled_drawing": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "2.0"
+        },
+        "project_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+        },
+        "drawing_number": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+        },
+        "document_status": {
+          "const": "CONTROLLED DRAWING \u2014 PACKAGE AUTHORIZATION REQUIRED"
+        },
+        "step_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "specification_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "check_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "requirement_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "status": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "ERROR",
+                  "NOT_CHECKED",
+                  "NOT_APPLICABLE"
+                ]
+              },
+              "expected": {},
+              "actual": {},
+              "method": {
+                "type": "string",
+                "minLength": 1
+              },
+              "units": {
+                "type": "string",
+                "minLength": 1
+              },
+              "limits": {},
+              "locator": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "check_id",
+              "requirement_id",
+              "required",
+              "status",
+              "expected",
+              "actual",
+              "method"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "overall_result": {
+          "const": "PASS"
+        }
+      },
+      "required": [
+        "schema_version",
+        "project_id",
+        "revision",
+        "run_id",
+        "drawing_number",
+        "document_status",
+        "step_sha256",
+        "specification_sha256",
+        "results",
+        "overall_result"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+    },
+    "package_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+    },
+    "draft_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+    },
+    "created_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "geometry_draft": {
+      "$ref": "#/$defs/record"
+    },
+    "configuration": {
+      "$ref": "#/$defs/record"
+    },
+    "scope_registration": {
+      "$ref": "#/$defs/record"
+    },
+    "release_scope": {
+      "const": "manufacturing_engineering_package"
+    },
+    "toolchain": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "source_inventory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "root": {
+                "enum": [
+                  "project",
+                  "workspace"
+                ]
+              },
+              "role": {
+                "enum": [
+                  "factory",
+                  "module",
+                  "resource",
+                  "geometry_requirements",
+                  "specification",
+                  "exclusion",
+                  "component_reference",
+                  "dimensional_reference",
+                  "dependency_lock"
+                ]
+              }
+            },
+            "required": [
+              "path",
+              "sha256",
+              "bytes",
+              "root",
+              "role"
+            ],
+            "additionalProperties": false
+          },
+          "snapshot": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "required": [
+          "input",
+          "snapshot"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 2,
+      "uniqueItems": true
+    },
+    "obligations": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+          },
+          "specification": {
+            "$ref": "#/$defs/record"
+          },
+          "evidence": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "required": [
+          "run_id",
+          "specification",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "exclusions": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/record"
+      }
+    },
+    "mandatory_checks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      }
+    },
+    "inventory": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifact"
+      },
+      "minItems": 3,
+      "uniqueItems": true
+    },
+    "distribution": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "git_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$"
+    }
+  },
+  "required": [
+    "schema_version",
+    "project_id",
+    "revision",
+    "package_id",
+    "draft_id",
+    "created_at_utc",
+    "geometry_draft",
+    "configuration",
+    "scope_registration",
+    "release_scope",
+    "toolchain",
+    "source_inventory",
+    "obligations",
+    "exclusions",
+    "mandatory_checks",
+    "inventory",
+    "distribution"
+  ],
+  "additionalProperties": false
+}

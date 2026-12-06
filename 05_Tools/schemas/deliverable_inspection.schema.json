@@ -1,0 +1,279 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Common deliverable inspection, C.1 drawing profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "revision",
+    "drawing_number",
+    "run_id",
+    "deliverable_type",
+    "document_status",
+    "checked_at_utc",
+    "model",
+    "requirements",
+    "artifacts",
+    "results",
+    "overall_result",
+    "software",
+    "limitations",
+    "layout"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+    },
+    "drawing_number": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{32}$"
+    },
+    "deliverable_type": {
+      "const": "drawing"
+    },
+    "document_status": {
+      "const": "DRAFT ? NOT RELEASED"
+    },
+    "checked_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^/\\\\:]+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^/\\\\:]+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256",
+          "format"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^/\\\\:]+$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "format": {
+            "enum": [
+              "PDF",
+              "SVG",
+              "DXF"
+            ]
+          }
+        }
+      },
+      "uniqueItems": true
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "check_id",
+          "requirement_id",
+          "status",
+          "required",
+          "expected",
+          "actual",
+          "method"
+        ],
+        "properties": {
+          "check_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+          },
+          "requirement_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+          },
+          "status": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "ERROR",
+              "NOT_CHECKED",
+              "NOT_APPLICABLE"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "expected": {},
+          "actual": {},
+          "method": {
+            "type": "string",
+            "minLength": 1
+          },
+          "units": {
+            "const": "mm"
+          },
+          "digital_limit_mm": {
+            "const": 0.01
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "overall_result": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "ERROR",
+        "NOT_CHECKED"
+      ]
+    },
+    "software": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minProperties": 5
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "page_mm",
+        "projection",
+        "scale",
+        "origins_sheet_mm"
+      ],
+      "properties": {
+        "page_mm": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "projection": {
+          "enum": [
+            "first_angle",
+            "third_angle"
+          ]
+        },
+        "scale": {
+          "enum": [
+            "1:10",
+            "1:5",
+            "1:2",
+            "1:1",
+            "2:1",
+            "5:1"
+          ]
+        },
+        "origins_sheet_mm": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "front",
+            "top",
+            "right",
+            "isometric"
+          ],
+          "properties": {
+            "front": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "top": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "right": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "isometric": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        }
+      }
+    }
+  }
+}

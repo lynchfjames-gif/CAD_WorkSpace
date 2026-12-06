@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "project_id": "PRJ-000",
+  "revision": "A",
+  "study_id": "UNDEFINED-STACK",
+  "units": "mm",
+  "required_method": "worst_case",
+  "acceptance": {
+    "minimum": 0,
+    "maximum": 0
+  },
+  "contributors": [
+    {
+      "id": "replace-term",
+      "variable_id": "replace-variable",
+      "nominal": 0,
+      "coefficient": 1,
+      "lower_deviation": 0,
+      "upper_deviation": 0
+    }
+  ]
+}

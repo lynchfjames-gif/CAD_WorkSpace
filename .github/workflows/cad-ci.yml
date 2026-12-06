@@ -46,32 +46,94 @@ jobs:
         run: |
           $cadPython = Join-Path $env:RUNNER_TEMP 'headless\Scripts\python.exe'
           $reportRoot = Join-Path $env:RUNNER_TEMP 'cad-ci-reports'
+          $ErrorActionPreference = 'Stop'
+          foreach ($name in 'environment.json', 'environment.md') {
+              $path = Join-Path $reportRoot $name
+              if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force }
+          }
           $raw = & $cadPython -B 05_Tools/environment_check.py --profile core
           $diagnosticExit = $LASTEXITCODE
-          if ($raw) {
+          try {
+              if (($raw -join "`n").Trim() -notmatch '^\{') { throw 'Missing or invalid diagnostic JSON' }
               $report = ($raw -join "`n") | ConvertFrom-Json
+              if ($report -isnot [pscustomobject] -or $report.profile -cne 'core' -or
+                  $report.exit_code -isnot [int] -or $report.exit_code -ne $diagnosticExit -or
+                  $report.checks -isnot [pscustomobject]) { throw 'Invalid core diagnostic report' }
               $checkNames = 'python_version', 'architecture', 'virtual_environment',
                   'repository_layout', 'cadquery', 'cadquery-ocp', 'dependency_consistency',
                   'cad_functional'
               $checks = [ordered]@{}
               $lines = @('# Core environment diagnostics', '', "Exit code $diagnosticExit", '')
+              if ($diagnosticExit -eq 0) {
+                  foreach ($property in $report.checks.PSObject.Properties) {
+                      if ($property.Value.required -eq $true -and $property.Value.status -cne 'PASS') {
+                          throw "Required diagnostic check $($property.Name) did not pass"
+                      }
+                  }
+              }
               foreach ($name in $checkNames) {
                   $check = $report.checks.PSObject.Properties[$name].Value
-                  $checks[$name] = $check
+                  if ($check -isnot [pscustomobject] -or $check.required -isnot [bool] -or
+                      !$check.required -or $check.status -isnot [string] -or $check.status -cnotin @('PASS', 'FAIL', 'NOT_CHECKED') -or
+                      !$check.PSObject.Properties['detail'] -or
+                      ($diagnosticExit -eq 0 -and $check.status -cne 'PASS')) {
+                      throw "Invalid required diagnostic check $name"
+                  }
+                  $checks[$name] = [ordered]@{status = $check.status; required = $check.required; detail = $check.detail}
                   $detail = ConvertTo-Json -InputObject $check.detail -Depth 8 -Compress
                   $lines += "- **$name** $($check.status). $detail"
               }
               $sanitized = [ordered]@{profile = $report.profile; exit_code = $diagnosticExit; checks = $checks}
               New-Item -ItemType Directory -Force -Path $reportRoot | Out-Null
-              $sanitized | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 -LiteralPath (Join-Path $reportRoot 'environment.json')
-              $lines | Set-Content -Encoding UTF8 -LiteralPath (Join-Path $reportRoot 'environment.md')
+              $json = Join-Path $reportRoot 'environment.json'
+              $markdown = Join-Path $reportRoot 'environment.md'
+              $sanitized | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 -LiteralPath $json
+              $lines | Set-Content -Encoding UTF8 -LiteralPath $markdown
+              if (!(Get-Item -LiteralPath $json).Length -or !(Get-Item -LiteralPath $markdown).Length) {
+                  throw 'Sanitized diagnostic reports are empty'
+              }
+          } catch {
+              Write-Warning $_
+              if ($diagnosticExit -eq 0) { $diagnosticExit = 1 }
           }
           exit $diagnosticExit
       - name: Run portable pytest suite
         run: |
           $cadPython = Join-Path $env:RUNNER_TEMP 'headless\Scripts\python.exe'
           $junit = Join-Path $env:RUNNER_TEMP 'cad-ci-reports\junit.xml'
-          & $cadPython -B -m pytest -q --junitxml $junit
+          $ErrorActionPreference = 'Stop'
+          if (Test-Path -LiteralPath $junit) { Remove-Item -LiteralPath $junit -Force }
+          & $cadPython -B -m pytest -q --junitxml $junit -m 'not commissioning and not live_viewer'
+          if ($LASTEXITCODE -eq 0) {
+              try {
+                  $settings = New-Object System.Xml.XmlReaderSettings
+                  $settings.DtdProcessing = [System.Xml.DtdProcessing]::Prohibit
+                  $reader = [System.Xml.XmlReader]::Create($junit, $settings)
+                  try {
+                      $report = New-Object System.Xml.XmlDocument
+                      $report.Load($reader)
+                  } finally {
+                      $reader.Dispose()
+                  }
+                  $suites = $report.SelectNodes('/testsuites/testsuite')
+                  if ($suites.Count -ne 1 -or $report.DocumentElement.SelectNodes('*').Count -ne 1) {
+                      throw 'Expected one pytest JUnit suite'
+                  }
+                  $suite = $suites.Item(0)
+                  $cases = $suite.SelectNodes('testcase')
+                  $skipped = $suite.SelectNodes('testcase/skipped').Count
+                  if (!$suite.GetAttribute('name') -or $suite.GetAttribute('tests') -cne [string]$cases.Count -or
+                      $suite.GetAttribute('skipped') -cne [string]$skipped -or
+                      $suite.GetAttribute('failures') -cne '0' -or $suite.GetAttribute('errors') -cne '0' -or
+                      $cases.Count -le $skipped -or
+                      $suite.SelectNodes('.//failure | .//error | testcase[not(@name) or not(@classname)] | testcase[skipped[2]]').Count) {
+                      throw 'Invalid or unsuccessful pytest JUnit evidence'
+                  }
+              } catch {
+                  Write-Warning $_
+                  exit 1
+              }
+          }
           exit $LASTEXITCODE
       - name: Upload diagnostic and test reports
         if: ${{ !cancelled() }}

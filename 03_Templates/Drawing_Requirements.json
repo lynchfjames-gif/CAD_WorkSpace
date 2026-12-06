@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "project_id": "PRJ-000",
+  "revision": "A",
+  "drawing_number": "DWG-001",
+  "units": "mm",
+  "coordinate_frame": "step_xyz",
+  "sheet": "A3",
+  "scale": "1:1",
+  "projection": "third_angle",
+  "views": [
+    "front",
+    "top",
+    "right",
+    "isometric"
+  ],
+  "formats": [
+    "PDF",
+    "SVG"
+  ],
+  "title_block": {
+    "title": "Drawing title",
+    "sheet_number": 1,
+    "sheet_count": 1
+  },
+  "dimensions": [],
+  "notes": [],
+  "show_hidden": true,
+  "centerlines": true
+}

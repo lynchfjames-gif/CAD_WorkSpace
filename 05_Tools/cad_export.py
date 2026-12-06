@@ -11,7 +11,7 @@ from uuid import uuid4
 
 import cadquery as cq
 
-from cad_core.config import Project, load_project
+from cad_core.config import Project, load_project, load_project_v2, safe_path, v2_json
 from cad_core.geometry import STL_CHECKS, inspect_stl
 from cad_core.release import ARTIFACTS, EXIT_CODES, REPORTS, SCOPE, GateError, entry, promote
 from cad_core.reporting import git_revision, software, stl_report, utc_now
@@ -90,19 +90,65 @@ def export_model(model: cq.Workplane | cq.Shape, options: Project,
     return Draft(directory, step_report["overall_result"], mesh_report["overall_result"])
 
 
+def run_v2(args, parser) -> int:
+    from cad_core.release_v2 import (create_geometry_draft, finalize_package, generate_deliverable,
+                                     promote_v2, verify_human_approval_v2, verify_package_v2)
+
+    if args.mode in {"deliverable", "finalize", "verify", "release"} and not args.run_id:
+        parser.error(f"{args.mode} mode requires --run-id")
+    if (args.mode == "deliverable") != bool(args.obligation):
+        parser.error("--obligation is required only for deliverable mode")
+    if args.deliverable and args.mode != "finalize":
+        parser.error("--deliverable is only for finalize mode")
+    if args.approval and args.mode not in {"verify", "release"}:
+        parser.error("--approval is only for verify or release mode")
+    project = load_project_v2(args.project)
+    if args.mode == "draft":
+        print(create_geometry_draft(project).directory)
+    elif args.mode == "deliverable":
+        print(generate_deliverable(project, args.run_id, args.obligation))
+    elif args.mode == "finalize":
+        selections = {}
+        for item in args.deliverable:
+            oid, separator, run = item.partition("=")
+            if not separator or not oid or not run or oid in selections:
+                parser.error("expected unique --deliverable OBLIGATION_ID=DELIVERABLE_RUN_ID values")
+            selections[oid] = run
+        print(finalize_package(project, args.run_id, selections).directory)
+    elif args.mode == "verify":
+        package = verify_package_v2(project, args.run_id)
+        if args.approval:
+            verify_human_approval_v2(package, args.approval)
+        print(package.directory)
+    else:
+        if args.approval is None:
+            raise GateError("a separate v2 human approval record is required", 4)
+        print(promote_v2(project, args.run_id, args.approval))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run a draft export or promote an existing approved draft."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, required=True)
-    parser.add_argument("--mode", required=True, choices=("draft", "release"))
+    parser.add_argument("--mode", required=True, choices=("draft", "release", "deliverable", "finalize", "verify"))
     parser.add_argument("--run-id")
     parser.add_argument("--approval", type=Path)
+    parser.add_argument("--obligation")
+    parser.add_argument("--deliverable", action="append", default=[])
     args = parser.parse_args(argv)
     if args.mode == "draft" and (args.run_id or args.approval):
         parser.error("draft mode does not use --run-id or --approval")
     if args.mode == "release" and not args.run_id:
         parser.error("release mode requires --run-id")
     try:
+        version = v2_json(safe_path(args.project).read_bytes()).get("schema_version")
+        if version == "2.0":
+            return run_v2(args, parser)
+        if version != "1.0":
+            raise ValueError("unsupported project schema version")
+        if args.mode not in {"draft", "release"} or args.obligation or args.deliverable:
+            parser.error("this operation requires a registered v2 project")
         project = load_project(args.project)
         if args.mode == "release":
             print(promote(project, args.run_id, args.approval))

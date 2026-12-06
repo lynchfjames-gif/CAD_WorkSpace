@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "geometry_draft_v2",
+  "$defs": {
+    "record": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "bytes"
+      ],
+      "additionalProperties": false
+    },
+    "artifact": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "artifact_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "bytes",
+        "artifact_id",
+        "role",
+        "format"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+    },
+    "draft_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+    },
+    "created_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "configuration": {
+      "$ref": "#/$defs/record"
+    },
+    "scope_registration": {
+      "$ref": "#/$defs/record"
+    },
+    "source_inventory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "root": {
+                "enum": [
+                  "project",
+                  "workspace"
+                ]
+              },
+              "role": {
+                "enum": [
+                  "factory",
+                  "module",
+                  "resource",
+                  "geometry_requirements",
+                  "specification",
+                  "exclusion",
+                  "component_reference",
+                  "dimensional_reference",
+                  "dependency_lock"
+                ]
+              }
+            },
+            "required": [
+              "path",
+              "sha256",
+              "bytes",
+              "root",
+              "role"
+            ],
+            "additionalProperties": false
+          },
+          "snapshot": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "required": [
+          "input",
+          "snapshot"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 2,
+      "uniqueItems": true
+    },
+    "geometry_requirements": {
+      "$ref": "#/$defs/record"
+    },
+    "units": {
+      "const": "mm"
+    },
+    "coordinate_frame": {
+      "const": "step_xyz"
+    },
+    "toolchain": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifact"
+      },
+      "minItems": 2,
+      "uniqueItems": true
+    },
+    "mandatory_checks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifact"
+      },
+      "minItems": 3,
+      "uniqueItems": true
+    },
+    "observed_source_files": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "git_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$"
+    }
+  },
+  "required": [
+    "schema_version",
+    "project_id",
+    "revision",
+    "draft_id",
+    "created_at_utc",
+    "configuration",
+    "scope_registration",
+    "source_inventory",
+    "geometry_requirements",
+    "units",
+    "coordinate_frame",
+    "toolchain",
+    "artifacts",
+    "mandatory_checks",
+    "evidence",
+    "observed_source_files"
+  ],
+  "additionalProperties": false
+}

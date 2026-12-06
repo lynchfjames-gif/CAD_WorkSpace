@@ -1,0 +1,505 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "project_v2",
+  "$defs": {
+    "record": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "bytes"
+      ],
+      "additionalProperties": false
+    },
+    "registration": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "2.0"
+        },
+        "project_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+        },
+        "project_root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "configuration": {
+          "$ref": "#/$defs/record"
+        },
+        "release_scope": {
+          "const": "manufacturing_engineering_package"
+        },
+        "obligations": {
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "drawing",
+                      "bom",
+                      "tolerance"
+                    ]
+                  },
+                  "applicability": {
+                    "const": "REQUIRED"
+                  },
+                  "specification": {
+                    "$ref": "#/$defs/record"
+                  },
+                  "formats": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "STEP",
+                        "STL",
+                        "PDF",
+                        "SVG",
+                        "DXF",
+                        "CSV",
+                        "JSON",
+                        "MD"
+                      ]
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "type",
+                  "applicability",
+                  "specification",
+                  "formats"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "drawing",
+                      "bom",
+                      "tolerance"
+                    ]
+                  },
+                  "applicability": {
+                    "const": "EXCLUDED"
+                  },
+                  "exclusion": {
+                    "$ref": "#/$defs/record"
+                  }
+                },
+                "required": [
+                  "type",
+                  "applicability",
+                  "exclusion"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "distribution": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "enum": [
+                  "STEP",
+                  "STL",
+                  "PDF",
+                  "SVG"
+                ]
+              },
+              "obligation_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+              }
+            },
+            "required": [
+              "role"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "approved_inputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "root": {
+                "enum": [
+                  "project",
+                  "workspace"
+                ]
+              },
+              "role": {
+                "enum": [
+                  "factory",
+                  "module",
+                  "resource",
+                  "geometry_requirements",
+                  "specification",
+                  "exclusion",
+                  "component_reference",
+                  "dimensional_reference",
+                  "dependency_lock"
+                ]
+              }
+            },
+            "required": [
+              "path",
+              "sha256",
+              "bytes",
+              "root",
+              "role"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 2,
+          "uniqueItems": true
+        },
+        "approval_directory": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "registered_by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "registered_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "schema_version",
+        "project_id",
+        "revision",
+        "project_root",
+        "configuration",
+        "release_scope",
+        "obligations",
+        "distribution",
+        "approved_inputs",
+        "approval_directory",
+        "reviewers",
+        "registered_by",
+        "registered_at_utc"
+      ],
+      "additionalProperties": false
+    },
+    "exclusion": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "2.0"
+        },
+        "project_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+        },
+        "obligation_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+        },
+        "reviewer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decided_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decision": {
+          "const": "EXCLUDE"
+        }
+      },
+      "required": [
+        "schema_version",
+        "project_id",
+        "revision",
+        "obligation_id",
+        "reviewer",
+        "decided_at_utc",
+        "reason",
+        "decision"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+    },
+    "status": {
+      "enum": [
+        "CONCEPT",
+        "REQUIREMENTS_DEFINED",
+        "DESIGN_IN_PROGRESS",
+        "PENDING_VALIDATION",
+        "VALIDATED",
+        "RELEASED",
+        "ARCHIVED"
+      ]
+    },
+    "units": {
+      "type": "object",
+      "properties": {
+        "length": {
+          "const": "mm"
+        },
+        "angle": {
+          "const": "deg"
+        },
+        "mass": {
+          "const": "kg"
+        },
+        "force": {
+          "const": "N"
+        }
+      },
+      "required": [
+        "length",
+        "angle",
+        "mass",
+        "force"
+      ],
+      "additionalProperties": false
+    },
+    "geometry": {
+      "type": "object",
+      "properties": {
+        "engine": {
+          "const": "cadquery"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "factory": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_dependencies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "role": {
+                "enum": [
+                  "module",
+                  "resource"
+                ]
+              }
+            },
+            "required": [
+              "path",
+              "role"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "engine",
+        "source",
+        "factory",
+        "source_dependencies"
+      ],
+      "additionalProperties": false
+    },
+    "geometry_requirements": {
+      "$ref": "#/$defs/record"
+    },
+    "deliverable_obligations": {
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "drawing",
+                  "bom",
+                  "tolerance"
+                ]
+              },
+              "applicability": {
+                "const": "REQUIRED"
+              },
+              "specification": {
+                "$ref": "#/$defs/record"
+              },
+              "formats": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "STEP",
+                    "STL",
+                    "PDF",
+                    "SVG",
+                    "DXF",
+                    "CSV",
+                    "JSON",
+                    "MD"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "type",
+              "applicability",
+              "specification",
+              "formats"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "drawing",
+                  "bom",
+                  "tolerance"
+                ]
+              },
+              "applicability": {
+                "const": "EXCLUDED"
+              },
+              "exclusion": {
+                "$ref": "#/$defs/record"
+              }
+            },
+            "required": [
+              "type",
+              "applicability",
+              "exclusion"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "release_scope": {
+      "const": "manufacturing_engineering_package"
+    },
+    "distribution": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "enum": [
+              "STEP",
+              "STL",
+              "PDF",
+              "SVG"
+            ]
+          },
+          "obligation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+          }
+        },
+        "required": [
+          "role"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "project_id",
+    "revision",
+    "status",
+    "units",
+    "geometry",
+    "geometry_requirements",
+    "deliverable_obligations",
+    "release_scope",
+    "distribution"
+  ],
+  "additionalProperties": false
+}

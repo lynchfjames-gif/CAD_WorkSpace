@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "project_id": "PRJ-000",
+  "revision": "A",
+  "root": {
+    "part_number": "PART-001",
+    "revision": "A"
+  },
+  "components": [
+    {
+      "part_number": "PART-001",
+      "revision": "A",
+      "description": "Enter the part description",
+      "classification": "MAKE"
+    }
+  ],
+  "occurrences": []
+}

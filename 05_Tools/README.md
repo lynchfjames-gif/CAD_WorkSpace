@@ -1,5 +1,28 @@
 # CAD automation tools
 
+## Generate draft engineering drawings
+
+Use an existing writable output directory. Each invocation creates a unique
+run directory with the requested PDF, SVG and/or DXF files and
+`inspection.json`. Copy the [drawing template](../03_Templates/Drawing_Requirements.json)
+and supply the approved drawing identity, sheet, scale and nominal dimensions.
+
+```powershell
+& .\.venv\Scripts\python.exe -B 05_Tools/drawing_generator.py --model <model.step> --requirements <drawing.json> --output <existing-directory>
+```
+
+Python callers can use `generate_drawing(model, specification, output)` with
+`pathlib.Path` arguments. The result exposes the run directory, the
+inspection report and its exit code. Code 0 indicates all required checks
+passed, 1 indicates a mismatch, 2 indicates invalid input or an execution
+error, and 3 indicates incomplete required verification.
+
+PDF and SVG share one physical sheet scale. The DXF contains only the
+supported 1:1 rectangular top profile in model millimeters and a separate
+draft annotation layer. All outputs visibly carry draft status. Human review
+of annotation suitability and manufacturing intent remains mandatory.
+See the [drawing and inspection contracts](../06_Knowledge_Base/Development/Milestone_C_Schema_Contracts.md).
+
 ## Initialize a concept project
 
 Use the workspace interpreter from the repository root. Suggestion and dry-run commands leave the workspace untouched.
@@ -198,3 +221,83 @@ Verify the workflow contract locally with
 development environment. The portable suite also includes these six tests.
 The workflow publishes only its JUnit XML and sanitized diagnostic JSON and
 Markdown. Hosted execution requires separately authorized repository publication.
+
+
+## Generate and inspect a draft bill of materials
+
+Use an explicit [assembly manifest](../03_Templates/Assembly_Manifest.json)
+and an existing writable output directory.
+
+```powershell
+& .\.venv\Scripts\python.exe -B 05_Tools/bom_generator.py --manifest <assembly.json> --output <existing-directory>
+```
+
+The CLI writes a unique directory containing `bom.csv`, `bom.json`,
+`bom.md`, and `inspection.json`. Python callers may use
+`generate_bom(assembly_manifest, output)` and
+`inspect_bom(assembly_manifest, artifacts)`. Both take path arguments.
+Generation returns the directory, report and exit code. Reinspection reads
+the run directory and returns a new report without rewriting the evidence.
+Exit codes are 0 for required checks passed, 1 for a discrepancy, 2 for
+invalid input or execution error, and 3 for an incomplete required check.
+See the [C.2 manifest and BOM contract](../06_Knowledge_Base/Development/Milestone_C_Schema_Contracts.md#implemented-c2-assembly-manifest-and-bom).
+
+
+## Analyze a draft linear tolerance stack
+
+Use an existing output directory and a version 1.0 stack JSON file. Copy
+the [stack template](../03_Templates/Tolerance_Stack.json) and replace its
+placeholder with approved dimensions, limits and source references.
+
+```powershell
+& .\.venv\Scripts\python.exe -B 05_Tools/tolerance_analysis.py --stack <stack.json> --output <existing-directory>
+```
+
+Each run writes `tolerance-report.json`, `tolerance-report.md` and
+`inspection.json` in a unique directory. Python callers can use
+`analyze_stack(stack_definition)` with a mapping or JSON path,
+`generate_tolerance_report(stack_path, output)` and
+`inspect_tolerance_result(stack_path, artifacts)`. The inspection function
+reopens a run directory. Generation returns the directory, report and exit
+code. Code 0 means all required checks passed, 1 means failure, 2 means
+invalid input or execution error and 3 means incomplete required checks.
+
+C.3 uses signed linear worst-case analysis in millimeters. Qualified RSS
+requires documented independent variables and explicit statistical inputs.
+Optional PCG64 sampling is informational. See the
+[stack and inspection contracts](../06_Knowledge_Base/Development/Milestone_C_Schema_Contracts.md#implemented-c3-tolerance-stack-and-inspection).
+
+
+## Controlled v2.0 engineering packages
+
+V2.0 uses an independently registered project and a separate human decision.
+Register and approve each project revision through the administrative
+authority process. The application uses the fixed Windows location
+`C:\ProgramData\CAD_WorkSpace\ReleaseAuthority`. Administrators must provision
+its `registrations` and `approvals` directories with permissions that prevent
+project authors or ordinary exporter processes from changing authoritative
+records. Only designated reviewers should supply approvals. The tool verifies
+local file bindings and reviewer names against the trusted record. It does
+not authenticate people cryptographically or provision authority records.
+
+```text
+python -B 05_Tools/cad_export.py --project project-v2.json --mode draft
+python -B 05_Tools/cad_export.py --project project-v2.json --mode deliverable --run-id DRAFT_ID --obligation OBLIGATION_ID
+python -B 05_Tools/cad_export.py --project project-v2.json --mode finalize --run-id DRAFT_ID --deliverable OBLIGATION_ID=DELIVERABLE_RUN_ID
+python -B 05_Tools/cad_export.py --project project-v2.json --mode verify --run-id PACKAGE_ID
+python -B 05_Tools/cad_export.py --project project-v2.json --mode verify --run-id PACKAGE_ID --approval APPROVAL_PATH
+python -B 05_Tools/cad_export.py --project project-v2.json --mode release --run-id PACKAGE_ID --approval APPROVAL_PATH
+```
+
+Repeat `--deliverable` once per required obligation. Verification without
+approval checks engineering readiness. Adding an approval verifies the
+human decision; it does not publish. The `release` operation is for a
+separately authorized manufacturing release. Acceptance tests use separate
+temporary project and authority roots and explicit test-only approvals via
+the private simulation loader, with no ordinary CLI simulation flag.
+
+Internal records include the registration, specs, source snapshots,
+engineering reports, DXF, BOM and tolerance evidence. The manifest
+lists the approved external STEP/STL and neutral PDF/SVG drawing artifacts.
+The neutral drawings must accompany the applicable package authorization.
+The exporter performs no external transmission.
