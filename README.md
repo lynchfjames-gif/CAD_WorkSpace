@@ -48,8 +48,8 @@ Develop a practical AI-assisted mechanical engineering workflow for converting n
 ## Getting Started
 
 1. Clone the repository.
-2. Configure the local Python environment.
-3. Copy the standard project template.
+2. Configure the [Windows Python environment](06_Knowledge_Base/Development/Environment_Setup.md).
+3. Initialize a concept project with [the project generator](05_Tools/README.md#initialize-a-concept-project).
 4. Complete the design requirements.
 5. Generate and validate the CAD model.
 6. Export approved deliverables.

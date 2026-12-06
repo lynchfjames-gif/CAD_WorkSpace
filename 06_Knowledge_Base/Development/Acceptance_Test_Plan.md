@@ -84,3 +84,15 @@ Ideal rectangular plate with four cylindrical through-holes. Volume = 100×60×8
 ## Gates and evidence
 
 G1 requirements defined; G2 implementation within authorized file scope; G3 unit tests pass; G4 integration/regression pass; G5 independent engineering verification; G6 documented usage/assumptions/limitations; G7 human approval. Within each authorized milestone test each module in order, stop on mandatory failure. Human review at milestone completion before proceeding. Report test commands, actual counts/results, skipped/unsupported checks, tool versions, evidence paths, Git status, open issues, changed files and exact next approval request. No manufacturing release based solely on digital acceptance.
+
+## Milestone B acceptance expansion
+
+The approved B minimum is 44 additional cases. Cover at least 12 project
+generator, 12 diagnostic, eight portable regression, six dependency and six
+CI contract cases. Complete local tests independently of clean installs,
+historical commissioning and hosted CI. Run the default suite in a temporary
+snapshot without the original exports, commissioning reports or live viewer.
+Explicit commissioning and live-viewer selections override the portable
+default. Missing required historical evidence fails explicit commissioning.
+Track actual selected, passed, failed, skipped, deselected and unavailable
+checks in the development tracker.

@@ -27,6 +27,12 @@ Each new project uses project.json, with project-relative paths and explicit uni
 
 Feature exclusions must reflect approved project requirements; they cannot be used to bypass mandatory checks. Source factory should be side-effect-free. Existing EXP-001 compatibility refactor requires approval.
 
+Milestone B adds optional `deliverable_intent` to schema 1.0. Its `drawings`,
+`bom` and `tolerance_analysis` keys take booleans. A true value requires a
+future capability and blocks controlled draft and release. Existing schema
+1.0 configs can omit this object. Generated concepts use revision A, status
+`CONCEPT`, and link to the inspection JSON that will be created after approval.
+
 ## Reusable Python interfaces
 
 | Module | Function contract |
@@ -59,7 +65,14 @@ python 05_Tools/cad_pipeline.py --project project.json --mode draft
 python 05_Tools/cad_pipeline.py --project project.json --mode release --approval approval.json
 ```
 
-All CLIs support --help. Preview accepts STEP/STP, validates port 1–65535; new_project supports dry run; diagnostics profiles core/preview/drawings/dashboard/all. Pipeline supports dry run and verified resume; exact flags for later modules set at their gates. Commands are proposed, not confirmed runnable.
+Use `python -B 05_Tools/new_project.py --help` for ID suggestion, project
+type, deliverable intent and dry-run options. `create_project(config,
+destination)` returns the published path and accepts `dry_run=True`.
+`check_environment(profile)` returns the profile, exit code and named checks
+with status, required flag and observations. It accepts an explicit `port`
+for preview and all. The CLI writes reports only with `--output`.
+Supported profiles are core, development, preview, drawings, dashboard and all.
+The proposed pipeline commands await their implementation gate.
 
 ## Inspection requirements schema example
 

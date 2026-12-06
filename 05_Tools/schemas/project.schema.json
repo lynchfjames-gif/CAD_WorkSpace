@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Milestone A project configuration",
+  "title": "CAD project configuration",
   "type": "object",
   "required": [
     "schema_version",
@@ -29,6 +29,15 @@
     },
     "status": {
       "type": "string"
+    },
+    "deliverable_intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "drawings": {"type": "boolean"},
+        "bom": {"type": "boolean"},
+        "tolerance_analysis": {"type": "boolean"}
+      }
     },
     "units": {
       "const": {

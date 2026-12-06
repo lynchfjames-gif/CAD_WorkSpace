@@ -1,0 +1,86 @@
+name: CAD CI
+
+'on':
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: powershell
+    env:
+      PIP_CONFIG_FILE: 'NUL'
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up tested Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12.2'
+          architecture: x64
+      - name: Create headless environment
+        run: |
+          python -B -m venv (Join-Path $env:RUNNER_TEMP 'headless')
+          exit $LASTEXITCODE
+      - name: Install pinned headless dependencies
+        id: install
+        run: |
+          $cadPython = Join-Path $env:RUNNER_TEMP 'headless\Scripts\python.exe'
+          & $cadPython -B -m pip --isolated --disable-pip-version-check install --no-cache-dir --no-deps --only-binary=:all: --index-url https://pypi.org/simple -r requirements-lock.txt
+          exit $LASTEXITCODE
+      - name: Check dependency consistency
+        run: |
+          $cadPython = Join-Path $env:RUNNER_TEMP 'headless\Scripts\python.exe'
+          & $cadPython -B -m pip check
+          exit $LASTEXITCODE
+      - name: Run core diagnostics and sanitize reports
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          $cadPython = Join-Path $env:RUNNER_TEMP 'headless\Scripts\python.exe'
+          $reportRoot = Join-Path $env:RUNNER_TEMP 'cad-ci-reports'
+          $raw = & $cadPython -B 05_Tools/environment_check.py --profile core
+          $diagnosticExit = $LASTEXITCODE
+          if ($raw) {
+              $report = ($raw -join "`n") | ConvertFrom-Json
+              $checkNames = 'python_version', 'architecture', 'virtual_environment',
+                  'repository_layout', 'cadquery', 'cadquery-ocp', 'dependency_consistency',
+                  'cad_functional'
+              $checks = [ordered]@{}
+              $lines = @('# Core environment diagnostics', '', "Exit code $diagnosticExit", '')
+              foreach ($name in $checkNames) {
+                  $check = $report.checks.PSObject.Properties[$name].Value
+                  $checks[$name] = $check
+                  $detail = ConvertTo-Json -InputObject $check.detail -Depth 8 -Compress
+                  $lines += "- **$name** $($check.status). $detail"
+              }
+              $sanitized = [ordered]@{profile = $report.profile; exit_code = $diagnosticExit; checks = $checks}
+              New-Item -ItemType Directory -Force -Path $reportRoot | Out-Null
+              $sanitized | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 -LiteralPath (Join-Path $reportRoot 'environment.json')
+              $lines | Set-Content -Encoding UTF8 -LiteralPath (Join-Path $reportRoot 'environment.md')
+          }
+          exit $diagnosticExit
+      - name: Run portable pytest suite
+        run: |
+          $cadPython = Join-Path $env:RUNNER_TEMP 'headless\Scripts\python.exe'
+          $junit = Join-Path $env:RUNNER_TEMP 'cad-ci-reports\junit.xml'
+          & $cadPython -B -m pytest -q --junitxml $junit
+          exit $LASTEXITCODE
+      - name: Upload diagnostic and test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cad-ci-reports
+          path: |
+            ${{ runner.temp }}/cad-ci-reports/environment.json
+            ${{ runner.temp }}/cad-ci-reports/environment.md
+            ${{ runner.temp }}/cad-ci-reports/junit.xml
+          if-no-files-found: warn
+          retention-days: 14

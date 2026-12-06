@@ -1,6 +1,6 @@
 # CAD_WorkSpace V1.2 — Development Tracker
 
-Revision A | Milestone A conditionally accepted | Final Git commit authorization pending
+Revision A | Milestone B at the final local engineering acceptance gate
 
 ## Planning baseline
 
@@ -13,8 +13,8 @@ The planning baseline called for a read-only audit and approval of the exact Mil
 | 01 | cad_preview.py | A | Conditionally accepted | Live viewer on 3939 and alternate loopback relay passed; separately bound viewer deferred |
 | 02 | cad_validate.py | A | Conditionally accepted | Independent STEP inspection and headless regression passed |
 | 03 | cad_export.py | A | Conditionally accepted | Headless STEP/STL draft and simulated release tests passed |
-| 04 | new_project.py | B | Planned | After A approval |
-| 05 | environment_check.py | B | Planned | After A approval |
+| 04 | new_project.py | B | Local tests passed | Temporary schema 1.0 concept scaffold and export-gate tests |
+| 05 | environment_check.py | B | Local tests passed | Headless and development readiness verified |
 | 06 | drawing_generator.py | C | Planned | Backend/dependencies require review |
 | 07 | bom_generator.py | C | Planned | Explicit assembly manifest |
 | 08 | tolerance_analysis.py | C | Planned | Independent calculation fixtures |
@@ -26,12 +26,14 @@ The planning baseline called for a read-only audit and approval of the exact Mil
 | Milestone | Target tests | Status |
 |---|---:|---|
 | A Core CAD toolchain | 53 | Conditionally accepted; final Git commit authorization pending |
-| B Infrastructure | 24 | Pending A |
+| B Infrastructure | 44 additional minimum | Local implementation and independent acceptance checks complete. Engineering review pending |
 | C Engineering documentation | 50 | Pending B |
 | D Integrated automation | 20 | Pending C |
 | E Dashboard | 12 | Deferred implementation |
 
-Total planned across V1.2 is 159. Milestone A test results are recorded below.
+The original V1.2 plan allocated 159 tests across all milestones. Milestone B's
+separate implementation authorization increases its minimum from 24 to 44
+additional cases. Milestone A test results are recorded below.
 
 ## Decision log
 
@@ -79,6 +81,156 @@ The pre-export regression run verified these SHA-256 values before and after the
 - The full run verified all six protected SHA-256 values before and after testing. Tests and simulated approvals were temporary. No dependency changes were made. The surface method covers the supported rectangular, Z-extruded bore profile. Other profiles block release when the required checks cannot be proven. Provenance binds the configured standalone source file, and the approval record assumes a trusted local workflow.
 - The engineering review conditionally accepted Milestone A and deferred a separately bound native alternate viewer. Final Git commit authorization is pending. The code, configuration, schemas, tests, documentation, and unchanged commissioning requirements are the proposed version-control scope. The original inspection reports, pytest XML, and original CAD exports remain local evidence.
 - Final pre-commit verification reran the complete suite against the final Python source and configuration. All 92 tests passed with zero failures or skips in 37.30 seconds. The alternate route was a temporary loopback relay on port 55390 to the viewer on 3939. The six protected hashes and EXP-001 export inventory matched before and after the run. The index remained empty.
+
+## Milestone B installation approval checkpoint
+
+- B.0 verified `main`, `HEAD` and the local `origin/main` tracking ref at
+  `9658370e022276c527e4dc1655f8ddf6c0447267`. The index was empty. The three
+  existing untracked commissioning records and two ignored original CAD exports
+  were preserved. All six hashes above matched before and after testing.
+- B.1 generated a temporary revision A concept with all 11 standard
+  directories, a factory stub and a draft inspection worksheet. Dry run left
+  the temporary destination empty. Controlled draft and release rejected
+  incomplete concepts. An existing EXP-001 config remained compatible.
+- B.2 verified the existing Windows x64 Python 3.12.2 environment. Core and
+  development returned exit 0. The geometry test measured one valid
+  10 × 20 × 30 mm solid, 6,000 mm³ and 2,200 mm². Preview reported the
+  reachable loopback port 3939. The all profile returned 3 for the
+  unimplemented drawing and dashboard capabilities.
+- B.3 ran the portable suite in a repository snapshot with the original exports
+  and commissioning reports absent and real viewer imports blocked in the
+  pytest process. A separate negative run selecting commissioning in that
+  snapshot failed both historical cases as expected. The original files
+  passed explicit historical commissioning in the workspace.
+- B.4 compared the exact Windows CPython dependency closures to installed
+  metadata and ran a successful `pip check`. The headless development lock
+  contains 49 pins and the preview lock contains 73. Six dependency profile
+  tests passed locally. Clean lock installation and B.5 are pending approval.
+  See [environment setup](Environment_Setup.md) for the proposed commands and
+  network scope.
+
+| Final local selection before installation | Passed | Failed | Skipped | Deselected |
+|---|---:|---:|---:|---:|
+| Default portable suite in the evidence-free snapshot | 140 | 0 | 0 | 4 |
+| Explicit workspace commissioning | 2 | 0 | 0 | 142 |
+| Explicit live viewer on configured port 3939 | 1 | 0 | 1 | 142 |
+
+The local portable run includes 19 project generator, 19 diagnostic, eight
+portable regression and six dependency profile cases added in Milestone B.
+Port 3939 rendered the EXP-001 STEP. One alternate-port case was unavailable
+because a port was not supplied. Keep TD-003 general-purpose STL verification
+and TD-004 native alternate viewer commissioning deferred. Controlled release
+still requires the approved human decision and supported mandatory inspections.
+
+The candidate scope at the installation gate comprised 33 allowlisted paths.
+The historical commissioning records stayed local. The workflow and its
+contract tests were deferred until after clean verification. See the
+[Milestone B plan](Milestone_B_Implementation_Plan.md) for the complete
+authorization and the final local acceptance gate.
+
+## Milestone B final local engineering review
+
+Separate approval authorized the exact Windows wheels from PyPI and B.5
+implementation after both installations passed. The sandbox proxy initially
+refused the PyPI connection. The approved network retry installed both locks
+under `%TEMP%\cad-workspace-b-clean`. The existing workspace `.venv` kept its
+original package inventory, including pip 26.3. Both temporary environments
+used Windows x64 CPython 3.12.2 and bootstrap pip 24.0. Pip was the only
+distribution outside the two project locks. Installed versions matched every
+entry and `pip check` passed in both environments.
+
+| Verified lock | Exact pins | SHA-256 before and after |
+|---|---:|---|
+| [Headless development](../../requirements-lock.txt) | 49 | `0a277132792362ffc6a761729302a6002881e277cdcd2421b6da09e3753598c1` |
+| [Preview development](../../requirements-preview-lock.txt) | 73 | `7e5cc27d33d568bad1b04fa688b914dfd8066433a4a183a3825814daf2d25c69` |
+
+Both environments passed core diagnostics and independently measured one valid
+10 × 20 × 30 mm solid with volume 6,000 mm³ and surface area 2,200 mm².
+CadQuery 2.8.0, cadquery-ocp 7.9.3.1.1, NumPy 2.5.5 and pytest 9.2.0 were
+verified in each environment. The headless environment had no OCP VSCode
+client. Its draft tests exercised a subprocess with GUI and viewer imports
+and network access blocked. The clean preview environment imported OCP VSCode
+4.4.0 and passed preview diagnostics without probing a viewer. That package
+check is independent of the port 3939 commissioning result.
+
+| Final selection | Passed | Failed | Skipped | Deselected |
+|---|---:|---:|---:|---:|
+| Clean headless portable, executed via the local workflow script | 146 | 0 | 0 | 4 |
+| Clean preview portable | 146 | 0 | 0 | 4 |
+| Explicit historical commissioning in the existing workspace | 2 | 0 | 0 | 148 |
+| Explicit live viewer in the existing workspace | 1 | 0 | 1 | 148 |
+
+The final suite contains 150 distinct collected cases, including 58 new
+Milestone B cases. Added cases cover 19 project generator, 19 diagnostics,
+eight portable regression, six dependency profile and six CI contracts.
+The B.4 clean verification passed 140 portable cases per environment before
+B.5 added its six cases. One live-viewer case remains unavailable until an
+alternate port is configured. Separate negative checks verified explicit
+commissioning fails when the original files are absent, and that CI records
+diagnostic and pytest failures with exit code 1.
+
+Local workflow verification parsed the YAML and exercised its dependency
+installation command against the approved temporary headless environment,
+`pip check`, core diagnostics, report sanitization and portable pytest.
+The successful report set contained JUnit XML and the sanitized JSON and
+Markdown environment reports. Deliberately incomplete diagnostics and a
+failing pytest fixture produced failure reports in a separate temporary
+directory. The workflow targets hosted Windows 2025 x64 and Python 3.12.2,
+uses read-only checkout with credentials persistence disabled, runs on
+push and pull request, retains reports for 14 days and times out after
+20 minutes. Its only upload paths are the three test and diagnostic reports.
+Hosted execution and upload remain unverified pending separate publication.
+
+| Action | Verified upstream release commit |
+|---|---|
+| Checkout v7.0.1 | [`3d3c42e5aac5ba805825da76410c181273ba90b1`](https://github.com/actions/checkout/commit/3d3c42e5aac5ba805825da76410c181273ba90b1) |
+| Setup Python v7.1.0 | [`6d4fd22b20465ccc0f7354476588e8df7c9ca0e0`](https://github.com/actions/setup-python/commit/6d4fd22b20465ccc0f7354476588e8df7c9ca0e0) |
+| Upload Artifact v7.0.2 | [`cf430e030ddbb5b0abf93d22962f4752f3646cd9`](https://github.com/actions/upload-artifact/commit/cf430e030ddbb5b0abf93d22962f4752f3646cd9) |
+
+All six historical SHA-256 checks passed before and after clean and final
+local testing. TD-003 general-purpose STL verification and TD-004 native
+alternate viewer commissioning remain deferred. The approved STL method
+applies to the EXP-001 geometry class. Unsupported mandatory checks continue
+to block release.
+
+### Exact proposed commit scope
+
+At the local acceptance gate, `main` and its local `origin/main` tracking ref
+both point to `9658370e022276c527e4dc1655f8ddf6c0447267`. The index is empty.
+The three pre-existing untracked commissioning records stay local. There are
+23 new paths and 12 modified paths in the proposed commit.
+
+| Created | Modified |
+|---|---|
+| `.github/workflows/cad-ci.yml` | `README.md` |
+| `01_Projects/Project_Template/README.md` | `requirements.txt` |
+| `01_Projects/Project_Template/analysis/.gitkeep` | `05_Tools/README.md` |
+| `01_Projects/Project_Template/bom/.gitkeep` | `05_Tools/cad_core/config.py` |
+| `01_Projects/Project_Template/revisions/.gitkeep` | `05_Tools/schemas/project.schema.json` |
+| `03_Templates/Inspection_Requirements_Draft.md` | `05_Tools/tests/integration/test_cad_preview_viewer.py` |
+| `03_Templates/Model_Stub.py` | `05_Tools/tests/regression/test_exp001_baseline.py` |
+| `03_Templates/Project_Config.json` | `06_Knowledge_Base/Development/Acceptance_Test_Plan.md` |
+| `05_Tools/environment_check.py` | `06_Knowledge_Base/Development/Development_Tracker.md` |
+| `05_Tools/new_project.py` | `06_Knowledge_Base/Development/Module_Interface_Standard.md` |
+| `05_Tools/tests/conftest.py` | `06_Knowledge_Base/Development/System_Architecture.md` |
+| `05_Tools/tests/integration/test_ci_contract.py` | `06_Knowledge_Base/Development/V1.2_Master_Plan.md` |
+| `05_Tools/tests/regression/test_exp001_portable.py` | |
+| `05_Tools/tests/unit/test_dependency_profiles.py` | |
+| `05_Tools/tests/unit/test_environment_check.py` | |
+| `05_Tools/tests/unit/test_new_project.py` | |
+| `06_Knowledge_Base/Development/Environment_Setup.md` | |
+| `06_Knowledge_Base/Development/Milestone_B_Implementation_Plan.md` | |
+| `pytest.ini` | |
+| `requirements-dev.txt` | |
+| `requirements-lock.txt` | |
+| `requirements-preview-lock.txt` | |
+| `requirements-preview.txt` | |
+
+Proposed commit message
+
+```text
+Complete Milestone B project infrastructure, reproducible environments, and portable testing
+```
 
 ## Milestone record template
 

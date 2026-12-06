@@ -1,5 +1,46 @@
 # CAD automation tools
 
+## Initialize a concept project
+
+Use the workspace interpreter from the repository root. Suggestion and dry-run commands leave the workspace untouched.
+
+```powershell
+$cadPython = '.\.venv\Scripts\python.exe'
+& $cadPython -B 05_Tools/new_project.py --type project --next-id
+& $cadPython -B 05_Tools/new_project.py --type project --id PRJ-001 --name "Fixture Concept" --dry-run
+```
+
+Remove `--dry-run` to create the project. Select `--type experiment` for an
+`EXP-` ID. `--drawings`, `--bom` and `--tolerance-analysis` record required
+future deliverables. Controlled export blocks these requests until supported,
+and it blocks projects in CONCEPT status. The scaffold supplies neutral
+requirements, a factory stub and a draft inspection worksheet. Define and
+approve the engineering requirements before creating the inspection JSON.
+
+Python callers pass a mapping with `project_id`, `project_name` and optional
+`deliverable_intent` to `create_project(config, destination)`. The destination
+must have an existing parent. CLI collections check IDs across both project
+roots. Outside those roots the function checks sibling project configs.
+Concurrent generator calls for a collection use exclusive staging. After an
+abrupt process interruption, inspect the unpublished
+`.new-project-in-progress` directory before clearing it and retrying.
+
+## Diagnose the local environment
+
+```powershell
+& .\.venv\Scripts\python.exe -B 05_Tools/environment_check.py --profile core
+& .\.venv\Scripts\python.exe -B 05_Tools/environment_check.py --profile preview --port 3939
+```
+
+The preview port test checks TCP reachability on IPv4 loopback. Live viewer
+commissioning exercises actual preview separately. Core, development, preview,
+drawings, dashboard and all are supported profile names. Use
+`--output <directory>` for unique JSON and Markdown reports. The exit code is
+0 for readiness, 1 for a required check failure, 2 for invalid input or execution
+error, or 3 for an incomplete required check. See the
+[environment guide](../06_Knowledge_Base/Development/Environment_Setup.md) for
+package profiles and clean verification.
+
 ## Preview a STEP file
 
 Open OCP CAD Viewer in VS Code and start its server. From the workspace root, run:
@@ -132,16 +173,28 @@ no-replace rename. A stale or incomplete draft must be corrected and reviewed ag
 A local approval file records a human decision and assumes a trusted local filesystem.
 The production command rejects test-only approval records.
 
-Run the Milestone A suite using importlib collection for the separate unit and
-integration files with the same basename. Full EXP-001 commissioning uses the
-protected local STEP and STL in the experiment's ignored `exports/` directory.
-Restore the preserved reference files for that suite if they are absent.
+The default suite uses portable tests and importlib collection. Explicit
+`-m` selections override the default marker expression. Historical
+commissioning uses the protected local STEP and STL in the experiment's
+ignored `exports/` directory. The live viewer checks also use those files
+and require separately configured ports.
 
 ```powershell
+$cadPython = '.\.venv\Scripts\python.exe'
+& $cadPython -B -m pytest
+& $cadPython -B -m pytest -m 'regression and not commissioning'
+& $cadPython -B -m pytest -m 'integration and not live_viewer'
+& $cadPython -B -m pytest -m commissioning
 $env:CAD_PREVIEW_DEFAULT_PORT = '3939'
-# Set CAD_PREVIEW_ALTERNATE_PORT to a live alternate route when commissioning both ports.
-& .\.venv\Scripts\python.exe -B -m pytest --import-mode=importlib -p no:cacheprovider 05_Tools/tests
+# Set CAD_PREVIEW_ALTERNATE_PORT to a verified live alternate port when available.
+& $cadPython -B -m pytest -m live_viewer -rs
 ```
 
 The Milestone A alternate-port run used a temporary loopback relay to the viewer on
 3939. Commissioning a separate viewer bound directly to an alternate port was deferred.
+
+Verify the workflow contract locally with
+`python -B -m pytest 05_Tools/tests/integration/test_ci_contract.py` in the locked
+development environment. The portable suite also includes these six tests.
+The workflow publishes only its JUnit XML and sanitized diagnostic JSON and
+Markdown. Hosted execution requires separately authorized repository publication.

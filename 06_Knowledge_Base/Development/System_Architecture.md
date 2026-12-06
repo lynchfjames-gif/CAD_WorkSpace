@@ -37,7 +37,10 @@ cad_pipeline orchestrates the independent modules; cad_dashboard is a future UI 
 | Release | Checksums, manifest, human approval, immutable released revision |
 | Orchestration/UI | Reuse shared functions; no alternative release path |
 
-Existing EXP-001 has import-time generation/export behavior; a side-effect-free build_model factory is the target. Refactoring existing code/exports is outside planning approval; baseline audit must identify compatibility work and request exact authorization.
+EXP-001 provides a side-effect-free `build_model` factory and keeps standalone
+exports behind its script entry point. Milestone B scaffolds that structure
+with a neutral concept and blocks controlled export while the project is in
+CONCEPT status or declares unsupported required deliverables.
 
 ## Shared core (planned)
 
@@ -62,3 +65,9 @@ Draft export must precede independent inspection of exported artifacts. Validate
 Pipeline checkpoints include run ID, input/config/source hashes and outputs; reject stale checkpoints. Dashboard invokes the same core functions, reports and gates. A local approval record is a workflow control, not a regulated signature or tamper-proof system.
 
 See [interfaces](Module_Interface_Standard.md), [standards](Engineering_Standards.md), [test plan](Acceptance_Test_Plan.md).
+
+Milestone B separates the headless runtime, development tests and optional
+viewer client. Core diagnostics run independently of the viewer. The preview
+diagnostic probes a selected loopback TCP port without launching a viewer.
+The default test profile uses independently generated temporary CAD and
+excludes original commissioning artifacts and live viewer tests.

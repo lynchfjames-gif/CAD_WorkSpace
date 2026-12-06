@@ -1,4 +1,4 @@
-"""Milestone A project configuration."""
+"""Project configuration for controlled CAD export."""
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -46,6 +46,16 @@ def load_project(path: Path) -> Project:
     if config.get("schema_version") != "1.0":
         raise ValueError("unsupported project schema version")
     project_id, revision = token(config.get("project_id")), token(config.get("revision"))
+    if str(config.get("status", "")).strip().upper() == "CONCEPT":
+        raise ValueError("controlled export requires a project beyond concept status")
+    intent = config.get("deliverable_intent", {})
+    supported_keys = {"drawings", "bom", "tolerance_analysis"}
+    if (not isinstance(intent, dict) or intent.keys() - supported_keys
+            or any(type(value) is not bool for value in intent.values())):
+        raise ValueError("invalid deliverable_intent")
+    for name, requested in intent.items():
+        if requested:
+            raise ValueError(f"controlled export cannot supply the required {name} evidence")
     if config.get("units") != {"length": "mm", "angle": "deg", "mass": "kg", "force": "N"}:
         raise ValueError("expected project units mm, deg, kg and N")
     for name in ("drawings", "bom", "tolerance_analysis"):

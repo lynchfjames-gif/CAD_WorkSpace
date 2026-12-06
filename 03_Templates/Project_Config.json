@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "project_id": "PRJ-000",
+  "project_name": "Untitled project",
+  "revision": "A",
+  "status": "CONCEPT",
+  "units": {"length": "mm", "angle": "deg", "mass": "kg", "force": "N"},
+  "geometry": {"engine": "cadquery", "source": "src/model.py", "factory": "build_model"},
+  "validation": {"requirements": "validation/requirements.json", "required_for_release": true},
+  "exports": {"formats": ["STEP", "STL"], "draft_directory": "exports/draft", "release_directory": "exports/released"},
+  "release": {"human_approval_required": true, "checksum_required": true, "overwrite_existing_revision": false}
+}

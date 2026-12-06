@@ -17,6 +17,7 @@ sys.path.insert(0, str(TOOLS))
 from cad_validate import validate_model
 
 
+@pytest.mark.commissioning
 def test_exp001_inspection_and_factory_preserve_exports():
     step = EXPERIMENT / "exports" / "mounting_plate.step"
     stl = EXPERIMENT / "exports" / "mounting_plate.stl"
@@ -26,6 +27,9 @@ def test_exp001_inspection_and_factory_preserve_exports():
     def hashes():
         return [sha256(path.read_bytes()).hexdigest() for path in (step, stl, source, requirements)]
 
+    absent = [path.name for path in (step, stl, source, requirements) if not path.is_file()]
+    if absent:
+        pytest.fail(f"Protected commissioning evidence unavailable: {', '.join(absent)}")
     before = hashes()
     script = """
 import runpy
@@ -45,10 +49,13 @@ assert len(model.solids().vals()) == 1
     assert hashes() == before
 
 
+@pytest.mark.commissioning
 def test_factory_geometry_matches_reference():
     from runpy import run_path
 
     step = EXPERIMENT / "exports" / "mounting_plate.step"
+    if not step.is_file():
+        pytest.fail("Protected commissioning evidence unavailable: mounting_plate.step")
     reference = cq.importers.importStep(str(step)).val()
     factory = run_path(str(EXPERIMENT / "src" / "mounting_plate.py"))["build_model"]
     generated = factory().val()

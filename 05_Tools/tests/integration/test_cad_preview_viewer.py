@@ -13,6 +13,7 @@ EXPERIMENT = TOOLS.parent / "02_Experiments" / "EXP-001_Mounting_Plate"
 
 
 @pytest.mark.parametrize("variable", ["CAD_PREVIEW_DEFAULT_PORT", "CAD_PREVIEW_ALTERNATE_PORT"])
+@pytest.mark.live_viewer
 def test_exp001_live_viewer(variable):
     port = os.environ.get(variable)
     if port is None:
