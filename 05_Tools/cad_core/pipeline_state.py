@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import sys
+from time import monotonic, sleep
 from uuid import uuid4
 
 from .config import WORKSPACE, safe_path, safe_relative, utc_value, validate_v2
@@ -89,13 +90,21 @@ def exclusive_owner(path: Path):
     generic_read = 0x80000000
     open_always = 4
     open_reparse_point = 0x00200000
-    handle = create_file(str(safe_path(path)), generic_read, 0, None,
-                         open_always, open_reparse_point, None)
-    if handle == ctypes.c_void_p(-1).value:
+    invalid_handle = ctypes.c_void_p(-1).value
+    deadline = monotonic() + 2.0
+    while True:
+        handle = create_file(str(safe_path(path)), generic_read, 0, None,
+                             open_always, open_reparse_point, None)
+        if handle != invalid_handle:
+            break
         error = ctypes.get_last_error()
-        if error in (32, 33):
+        if error not in (32, 33):
+            raise ctypes.WinError(error)
+        # Windows can briefly retain sharing state after the old process exits.
+        # Every attempt still requires the same exclusive, non-inheritable handle.
+        if monotonic() >= deadline:
             raise GateError("pipeline run already has a Windows owner", 2)
-        raise ctypes.WinError(error)
+        sleep(0.05)
     try:
         if not safe_path(path).is_file():
             raise ValueError("pipeline lock is not an ordinary file")
