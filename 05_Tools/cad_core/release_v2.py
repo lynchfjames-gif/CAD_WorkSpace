@@ -83,6 +83,15 @@ class GeometryDraft:
 
 
 @dataclass(frozen=True)
+class VerifiedDeliverableRun:
+    directory: Path
+    draft_id: str
+    obligation_id: str
+    run_id: str
+    evidence: dict
+
+
+@dataclass(frozen=True)
 class FinalizedPackage:
     directory: Path
     manifest: dict
@@ -328,6 +337,36 @@ def _draft(project, draft_id):
 
 def _work(project, draft_id, oid):
     return safe_relative(project.draft, f"work/{token(draft_id)}/{token(oid)}")
+
+
+def verify_geometry_draft_v2(project: ProjectV2, draft_id: str) -> GeometryDraft:
+    """Reopen a registered geometry draft by ID and inspect its exact bytes."""
+    project = _fresh(project)
+    directory = safe_relative(project.draft, token(draft_id))
+    before = _read_tree(directory)
+    draft = _draft(project, draft_id)
+    _fresh(project)
+    if _read_tree(directory) != before:
+        raise ValueError("geometry draft changed during reinspection")
+    return draft
+
+
+def verify_deliverable_run_v2(
+    project: ProjectV2, draft_id: str, obligation_id: str, run_id: str,
+) -> VerifiedDeliverableRun:
+    """Reopen one required deliverable against its verified registered geometry."""
+    project = _fresh(project)
+    if obligation_id not in _required_obligations(project):
+        raise ValueError("unknown or excluded obligation")
+    geometry = _read_tree(safe_relative(project.draft, token(draft_id)))
+    draft = _draft(project, draft_id)
+    folder = safe_relative(_work(project, draft_id, obligation_id), token(run_id))
+    files = _read_tree(folder)
+    evidence = reinspect_deliverable(project, draft, obligation_id, folder)
+    _fresh(project)
+    if _read_tree(folder) != files or _read_tree(draft.directory) != geometry:
+        raise ValueError("geometry or deliverable changed during reinspection")
+    return VerifiedDeliverableRun(folder, draft_id, obligation_id, run_id, evidence)
 
 
 def generate_deliverable(project: ProjectV2, draft_id: str, obligation_id: str) -> Path:

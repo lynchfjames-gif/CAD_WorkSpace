@@ -1,16 +1,18 @@
 """Verify local approval and publish a complete, immutable revision package."""
 
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import os
 import re
 from tempfile import TemporaryDirectory, gettempdir
 
-from cad_validate import markdown_report
+from cad_validate import markdown_report, validate_model
 
-from .config import Project
-from .geometry import STL_CHECKS
-from .utils import digest, file_hash, parse_json, relative_path, token
+from .config import Project, load_project, safe_path
+from .geometry import STL_CHECKS, inspect_stl
+from .reporting import stl_report
+from .utils import digest, file_hash, json_bytes, parse_json, relative_path, token
 
 
 SCOPE = "manufacturing_step_stl"
@@ -96,9 +98,7 @@ def check_approval(project: Project, manifest: dict, data: bytes, approval_data:
     return approval
 
 
-def verify_package(project: Project, run_id: str, approval_path: Path | None,
-                   *, simulated: bool = False) -> dict[str, bytes]:
-    """Read once into an exact-byte package and verify every required binding."""
+def _read_draft(project: Project, run_id: str) -> tuple[dict, dict[str, bytes]]:
     run = relative_path(project.draft, token(run_id))
     manifest_data = relative_path(run, "manifest.json").read_bytes()
     manifest = parse_json(manifest_data)
@@ -164,6 +164,50 @@ def verify_package(project: Project, run_id: str, approval_path: Path | None,
     for code in (2, 1, 3):
         if code in inspection_codes:
             raise GateError("mandatory STEP or STL inspection did not pass", code)
+    return manifest, package
+
+
+@dataclass(frozen=True)
+class VerifiedLegacyDraft:
+    directory: Path
+    manifest: dict
+    step_report: dict
+    stl_report: dict
+
+
+def verify_legacy_draft(project: Project, draft_id: str) -> VerifiedLegacyDraft:
+    """Independently measure the saved draft without approval or writes."""
+    if load_project(project.path) != project:
+        raise GateError("legacy configuration changed", 2)
+    run = safe_path(relative_path(project.draft, token(draft_id)))
+    manifest, files = _read_draft(project, draft_id)
+    if {path.name for path in run.iterdir()} != files.keys():
+        raise GateError("unexpected legacy draft inventory", 2)
+    step = safe_path(run / ARTIFACTS["STEP"])
+    step_report = validate_model(step, project.requirements)
+    checks, metadata = inspect_stl(files[ARTIFACTS["STL"]], step)
+    mesh_report = stl_report(project, files[ARTIFACTS["STL"]], step_report["model_sha256"], checks, metadata)
+    for key, actual, required in (("step_json", step_report, project.required_checks),
+                                  ("stl_json", mesh_report, STL_CHECKS)):
+        outcome = check_status(actual, required)
+        if outcome != "PASS":
+            raise GateError(f"legacy reinspection: {outcome}", EXIT_CODES[outcome])
+        recorded = parse_json(files[REPORTS[key]])
+        volatile = {"inspection_timestamp", "run_id"}
+        if (json_bytes({k: v for k, v in actual.items() if k not in volatile})
+                != json_bytes({k: v for k, v in recorded.items() if k not in volatile})):
+            raise GateError(f"legacy {key} report disagrees with independent reinspection", 2)
+    if (_read_draft(project, draft_id) != (manifest, files)
+            or {path.name for path in run.iterdir()} != files.keys()):
+        raise GateError("legacy draft changed during reinspection", 2)
+    return VerifiedLegacyDraft(run, manifest, step_report, mesh_report)
+
+
+def verify_package(project: Project, run_id: str, approval_path: Path | None,
+                   *, simulated: bool = False) -> dict[str, bytes]:
+    """Read once into an exact-byte package and verify every required binding."""
+    manifest, package = _read_draft(project, run_id)
+    manifest_data = package["manifest.json"]
     if approval_path is None:
         raise GateError("a human approval record is required", 4)
     try:

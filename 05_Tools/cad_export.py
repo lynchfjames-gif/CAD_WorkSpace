@@ -90,6 +90,15 @@ def export_model(model: cq.Workplane | cq.Shape, options: Project,
     return Draft(directory, step_report["overall_result"], mesh_report["overall_result"])
 
 
+def create_legacy_draft(project: Project) -> Draft:
+    """Invoke the configured legacy factory and inspect its exported candidates."""
+    source_hash = file_hash(project.source)
+    factory = runpy.run_path(str(project.source)).get(project.factory)
+    if not callable(factory):
+        raise ValueError("configured source factory is not callable")
+    return export_model(factory(), project, source_hash=source_hash)
+
+
 def run_v2(args, parser) -> int:
     from cad_core.release_v2 import (create_geometry_draft, finalize_package, generate_deliverable,
                                      promote_v2, verify_human_approval_v2, verify_package_v2)
@@ -153,11 +162,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.mode == "release":
             print(promote(project, args.run_id, args.approval))
             return 0
-        source_hash = file_hash(project.source)
-        factory = runpy.run_path(str(project.source)).get(project.factory)
-        if not callable(factory):
-            raise ValueError("configured source factory is not callable")
-        draft = export_model(factory(), project, source_hash=source_hash)
+        draft = create_legacy_draft(project)
         print(f"{draft.directory} (STEP {draft.step_result}, STL {draft.stl_result})")
         return draft.exit_code
     except GateError as error:

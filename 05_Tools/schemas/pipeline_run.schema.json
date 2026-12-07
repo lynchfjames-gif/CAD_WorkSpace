@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pipeline_run.schema.json",
+  "oneOf": [{"$ref":"#/$defs/header"},{"$ref":"#/$defs/receipt"},{"$ref":"#/$defs/handoff"}],
+  "$defs": {
+    "input": {
+      "type": "object",
+      "required": ["root","path","role","sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "root": {"enum":["project","workspace"]},
+        "path": {"type":"string","minLength":1},
+        "role": {"type":"string","minLength":1},
+        "sha256": {"type":"string","pattern":"[0-9a-f]{64}"}
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "required": ["path","sha256","bytes"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {"type":"string","minLength":1},
+        "sha256": {"type":"string","pattern":"[0-9a-f]{64}"},
+        "bytes": {"type":"integer","minimum":0}
+      }
+    },
+    "header": {
+      "type": "object",
+      "required": [
+        "version",
+        "run_id",
+        "project_id",
+        "revision",
+        "project_schema",
+        "project_root",
+        "registration",
+        "toolchain",
+        "inputs",
+        "stages",
+        "created_at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "version": {"const":1},
+        "run_id": {"type":"string","pattern":"[0-9a-f]{32}"},
+        "project_id": {"type":"string","minLength":1},
+        "revision": {"type":"string","minLength":1},
+        "project_schema": {"enum":["1.0","2.0"]},
+        "project_root": {"type":"string","minLength":1},
+        "registration": {"oneOf":[{"type":"string","pattern":"[0-9a-f]{64}"},{"const":"legacy"}]},
+        "toolchain": {"type":"string","pattern":"[0-9a-f]{64}"},
+        "inputs": {"type":"array","items":{"$ref":"#/$defs/input"}},
+        "stages": {"type":"array","items":{"type":"string","minLength":1}},
+        "created_at": {"type":"string","format":"date-time"}
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "required": [
+        "version",
+        "run_id",
+        "attempt_id",
+        "sequence",
+        "prior_sha256",
+        "stage",
+        "transition",
+        "at",
+        "output_id",
+        "files",
+        "code",
+        "detail"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "version": {"const":1},
+        "run_id": {"type":"string","pattern":"[0-9a-f]{32}"},
+        "attempt_id": {"type":"string","pattern":"[0-9a-f]{32}"},
+        "sequence": {"type":"integer","minimum":1},
+        "prior_sha256": {"type":"string","pattern":"[0-9a-f]{64}"},
+        "stage": {"type":"string","minLength":1},
+        "transition": {"enum":["STARTED","PASS","FAIL","INTERRUPTED"]},
+        "at": {"type":"string","format":"date-time"},
+        "output_id": {"oneOf":[{"type":"string","pattern":"[0-9a-f]{32}"},{"const":""}]},
+        "files": {"type":"array","items":{"$ref":"#/$defs/artifact"}},
+        "code": {"enum":[0,1,2,3,4]},
+        "detail": {"type":"string"}
+      }
+    },
+    "handoff": {
+      "type": "object",
+      "required": [
+        "version",
+        "run_id",
+        "attempt_id",
+        "project_id",
+        "revision",
+        "completed_stages",
+        "evidence",
+        "outcome",
+        "exit_code",
+        "stage",
+        "detail",
+        "limitations",
+        "next_decision"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "version": {"const":1},
+        "run_id": {"type":"string","pattern":"[0-9a-f]{32}"},
+        "attempt_id": {"type":"string","pattern":"[0-9a-f]{32}"},
+        "project_id": {"type":"string","minLength":1},
+        "revision": {"type":"string","minLength":1},
+        "completed_stages": {"type":"array","items":{"type":"string","minLength":1}},
+        "evidence": {"type":"array","items":{"$ref":"#/$defs/artifact"}},
+        "outcome": {"type":"string","minLength":1},
+        "exit_code": {"enum":[0,1,2,3,4]},
+        "stage": {"type":"string","minLength":1},
+        "detail": {"type":"string"},
+        "limitations": {"type":"array","items":{"type":"string","minLength":1}},
+        "next_decision": {"type":"string","minLength":1}
+      }
+    }
+  }
+}

@@ -301,3 +301,60 @@ engineering reports, DXF, BOM and tolerance evidence. The manifest
 lists the approved external STEP/STL and neutral PDF/SVG drawing artifacts.
 The neutral drawings must accompany the applicable package authorization.
 The exporter performs no external transmission.
+## Integrated draft pipeline
+
+Run the draft pipeline from the workspace root using the locked CAD environment.
+
+```powershell
+python -B 05_Tools/cad_pipeline.py --project <project.json> --mode draft --dry-run --json
+python -B 05_Tools/cad_pipeline.py --project <project.json> --mode draft --json
+```
+
+Dry run reads project inputs and, for v2, independently managed registration
+and approved input bindings. It lists planned stages and registered exclusions
+without running diagnostics, factories, or viewers, and creates no project
+outputs. Execution checks core readiness and the required managed adapters
+before it invokes a factory. The legacy drawings diagnostic placeholder is
+separate from that managed capability check.
+
+V1 execution stops at an independently inspected STEP/STL draft. V2 execution
+runs all registered required obligations and stops at an independently verified
+review package. Both modes are headless. The CLI and Python
+`run_pipeline(project, PipelineOptions(...))` report stage outcomes and draft
+identifiers. A failed or incomplete mandatory outcome blocks downstream work.
+The pipeline has no release operation. Existing human approval and release
+controls apply outside this command.
+
+### Resume a draft run on Windows
+
+```powershell
+python -B 05_Tools/cad_pipeline.py --project <project.json> --mode draft --resume <run-id> --json
+```
+
+Execution returns the logical run ID, the current attempt ID, and a structured
+handoff. Run headers and immutable receipts live under
+`revisions/pipeline-runs/<run-id>/`. Dry run creates no state and cannot be
+combined with resume. Resume checks current inputs and toolchain identity,
+acquires an exclusive Windows handle, and independently reinspects every
+reused artifact. Changed inputs or invalid evidence block recovery.
+
+An interrupted stage is retried with fresh engineering output IDs. Partial
+orphan output is left in place and excluded from package selection. A verified
+completed package is reused by its existing ID. Process termination recovery
+assumes a trusted local filesystem. Power-loss durability and authentication
+of receipt authorship are outside this contract. The handoff is an engineering
+summary and grants no approval or release authority.
+
+### Optional preview and simulated promotion
+
+Add `--preview-port 3939` to a draft or resumed run to display the verified
+STEP in a running local OCP CAD Viewer. Preview is optional, runs after
+verification, and reports a warning if unavailable. The draft outcome and
+checkpoints remain valid. Dry run cannot request preview.
+
+The draft CLI does not promote packages. The separate Python function
+`promote_simulated_pipeline_package(project, package_id, approval_path)`
+requires a simulated managed project, distinct temporary project and authority
+roots, and explicit test approval. It uses the existing promotion verifier,
+never retries publication automatically, and reports an existing destination
+for inspection if publication fails. Actual release remains a separate process.
